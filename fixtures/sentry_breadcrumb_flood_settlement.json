@@ -17,9 +17,9 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/main.py",
               "function": "trigger_breadcrumb_flood",
               "module": "dummy_app.main",
-              "lineno": 352,
+              "lineno": 426,
               "pre_context": [
-                "                \"cpf\": \"321.654.987-99\",",
+                "                \"ein\": \"98-7654321\",",
                 "            },",
                 "            request_payload=batch_payload,",
                 "        )",
@@ -41,7 +41,7 @@
                   "raw_path": "b'/api/scenarios/breadcrumb-flood'",
                   "root_path": "''",
                   "scheme": "'http'",
-                  "query_string": "b'user_email=test.user@enterprise.io'",
+                  "query_string": "b'user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655'",
                   "headers": [
                     [
                       "b'host'",
@@ -69,19 +69,19 @@
                     ],
                     [
                       "b'authorization'",
-                      "b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature'"
+                      "b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.testpayload123.signature456'"
                     ],
                     [
-                      "b'x-customer-cpf'",
-                      "b'123.456.789-00'"
+                      "b'cookie'",
+                      "b'session_id=sess_live_998877665544332211'"
                     ],
                     [
-                      "b'sentry-trace'",
-                      "b'1b1058eb75b649d6a782e11655727794-815a71613cd582f3'"
+                      "b'x-customer-ssn'",
+                      "b'412-88-9012'"
                     ],
                     [
-                      "b'baggage'",
-                      "b'sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000'"
+                      "b'x-api-key'",
+                      "b'api_key_mock_51NzPiiSecretKey987654321'"
                     ]
                   ],
                   "client": [
@@ -92,12 +92,14 @@
                 "raise_unhandled": "False",
                 "scenario_slug": "'breadcrumb_flood_settlement'",
                 "batch_payload": {
-                  "batch_id": "'BATCH-SETTLE-20261117'",
+                  "batch_id": "'BATCH-ACH-20261117'",
                   "customer_context": {
                     "full_name": "'Robert Alexander Vance'",
                     "email": "'robert.vance@corporate.example.com'",
-                    "cpf": "'321.654.987-99'",
+                    "phone": "'+1 (312) 555-0192'",
                     "ssn": "'689-12-3341'",
+                    "itin": "'945-78-5512'",
+                    "ein": "'98-7654321'",
                     "bearer_token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt'"
                   },
                   "transactions": [
@@ -105,11 +107,13 @@
                       "tx_id": "'TX-990011'",
                       "amount": "5840.0",
                       "card_number": "'4111-2222-3333-4444'",
+                      "aba_routing_number": "'121000358'",
+                      "bank_account_number": "'445566778899'",
                       "settlement_code": "None"
                     }
                   ]
                 },
-                "scope": "<Scope id=0x7df27bf3d540 name=None type=ScopeType.CURRENT>",
+                "scope": "<Scope id=0x7afd021cb940 name=None type=ScopeType.CURRENT>",
                 "exc": "AttributeError(\"'NoneType' object has no attribute 'strip'\")"
               },
               "in_app": true
@@ -119,9 +123,9 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/services/auth_billing_service.py",
               "function": "reconcile_settlement_batch",
               "module": "dummy_app.services.auth_billing_service",
-              "lineno": 135,
+              "lineno": 156,
               "pre_context": [
-                "    \"\"\"Entry point (Level 1 of call stack) for batch reconciliation.\"\"\"",
+                "    \"\"\"Entry point (Level 1 of call stack) for ACH batch reconciliation.\"\"\"",
                 "    batch_id = str(batch_payload.get(\"batch_id\", \"BATCH-000\"))",
                 "    customer_context = batch_payload.get(\"customer_context\", {})",
                 "    transactions = batch_payload.get(\"transactions\", [])",
@@ -136,12 +140,14 @@
               ],
               "vars": {
                 "batch_payload": {
-                  "batch_id": "'BATCH-SETTLE-20261117'",
+                  "batch_id": "'BATCH-ACH-20261117'",
                   "customer_context": {
                     "full_name": "'Robert Alexander Vance'",
                     "email": "'robert.vance@corporate.example.com'",
-                    "cpf": "'321.654.987-99'",
+                    "phone": "'+1 (312) 555-0192'",
                     "ssn": "'689-12-3341'",
+                    "itin": "'945-78-5512'",
+                    "ein": "'98-7654321'",
                     "bearer_token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt'"
                   },
                   "transactions": [
@@ -149,16 +155,20 @@
                       "tx_id": "'TX-990011'",
                       "amount": "5840.0",
                       "card_number": "'4111-2222-3333-4444'",
+                      "aba_routing_number": "'121000358'",
+                      "bank_account_number": "'445566778899'",
                       "settlement_code": "None"
                     }
                   ]
                 },
-                "batch_id": "'BATCH-SETTLE-20261117'",
+                "batch_id": "'BATCH-ACH-20261117'",
                 "customer_context": {
                   "full_name": "'Robert Alexander Vance'",
                   "email": "'robert.vance@corporate.example.com'",
-                  "cpf": "'321.654.987-99'",
+                  "phone": "'+1 (312) 555-0192'",
                   "ssn": "'689-12-3341'",
+                  "itin": "'945-78-5512'",
+                  "ein": "'98-7654321'",
                   "bearer_token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt'"
                 },
                 "transactions": [
@@ -166,6 +176,8 @@
                     "tx_id": "'TX-990011'",
                     "amount": "5840.0",
                     "card_number": "'4111-2222-3333-4444'",
+                    "aba_routing_number": "'121000358'",
+                    "bank_account_number": "'445566778899'",
                     "settlement_code": "None"
                   }
                 ]
@@ -177,7 +189,7 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/services/auth_billing_service.py",
               "function": "_audit_customer_entries",
               "module": "dummy_app.services.auth_billing_service",
-              "lineno": 126,
+              "lineno": 147,
               "pre_context": [
                 "        ),",
                 "        level=\"info\",",
@@ -190,16 +202,18 @@
                 "",
                 "",
                 "def reconcile_settlement_batch(batch_payload: dict[str, Any]) -> dict[str, Any]:",
-                "    \"\"\"Entry point (Level 1 of call stack) for batch reconciliation.\"\"\"",
+                "    \"\"\"Entry point (Level 1 of call stack) for ACH batch reconciliation.\"\"\"",
                 "    batch_id = str(batch_payload.get(\"batch_id\", \"BATCH-000\"))"
               ],
               "vars": {
-                "batch_id": "'BATCH-SETTLE-20261117'",
+                "batch_id": "'BATCH-ACH-20261117'",
                 "customer_context": {
                   "full_name": "'Robert Alexander Vance'",
                   "email": "'robert.vance@corporate.example.com'",
-                  "cpf": "'321.654.987-99'",
+                  "phone": "'+1 (312) 555-0192'",
                   "ssn": "'689-12-3341'",
+                  "itin": "'945-78-5512'",
+                  "ein": "'98-7654321'",
                   "bearer_token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt'"
                 },
                 "transactions": [
@@ -207,6 +221,8 @@
                     "tx_id": "'TX-990011'",
                     "amount": "5840.0",
                     "card_number": "'4111-2222-3333-4444'",
+                    "aba_routing_number": "'121000358'",
+                    "bank_account_number": "'445566778899'",
                     "settlement_code": "None"
                   }
                 ],
@@ -219,13 +235,13 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/services/auth_billing_service.py",
               "function": "_extract_primary_transaction",
               "module": "dummy_app.services.auth_billing_service",
-              "lineno": 89,
+              "lineno": 109,
               "pre_context": [
                 "            \"bearer_token\": customer_context.get(\"bearer_token\"),",
                 "        },",
                 "    )",
                 "",
-                "    # BUG: raw_settlement_code is None when settlement is still pending confirmation"
+                "    # BUG: raw_settlement_code is None when ACH settlement is still pending clearing"
               ],
               "context_line": "    normalized_code = raw_settlement_code.strip().upper()",
               "post_context": [
@@ -241,23 +257,30 @@
                     "tx_id": "'TX-990011'",
                     "amount": "5840.0",
                     "card_number": "'4111-2222-3333-4444'",
+                    "aba_routing_number": "'121000358'",
+                    "bank_account_number": "'445566778899'",
                     "settlement_code": "None"
                   }
                 ],
                 "customer_context": {
                   "full_name": "'Robert Alexander Vance'",
                   "email": "'robert.vance@corporate.example.com'",
-                  "cpf": "'321.654.987-99'",
+                  "phone": "'+1 (312) 555-0192'",
                   "ssn": "'689-12-3341'",
+                  "itin": "'945-78-5512'",
+                  "ein": "'98-7654321'",
                   "bearer_token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt'"
                 },
                 "primary_tx": {
                   "tx_id": "'TX-990011'",
                   "amount": "5840.0",
                   "card_number": "'4111-2222-3333-4444'",
+                  "aba_routing_number": "'121000358'",
+                  "bank_account_number": "'445566778899'",
                   "settlement_code": "None"
                 },
-                "customer_cpf": "'321.654.987-99'",
+                "customer_ssn": "'689-12-3341'",
+                "customer_itin": "'945-78-5512'",
                 "customer_email": "'robert.vance@corporate.example.com'",
                 "raw_settlement_code": "None"
               },
@@ -268,11 +291,11 @@
       }
     ]
   },
-  "event_id": "23998a77bacf460f9e49901ff12b8efe",
-  "timestamp": "2026-11-18T11:46:14.887566Z",
+  "event_id": "29ff5d1098fb4bdf9ec249080d4e2ed8",
+  "timestamp": "2026-11-18T12:47:51.901583Z",
   "contexts": {
     "http_request_pii": {
-      "url": "http://testserver/api/scenarios/breadcrumb-flood?user_email=test.user@enterprise.io",
+      "url": "http://testserver/api/scenarios/breadcrumb-flood?user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
       "method": "POST",
       "headers": {
         "host": "testserver",
@@ -281,21 +304,28 @@
         "accept-encoding": "gzip, deflate",
         "connection": "keep-alive",
         "user-agent": "testclient",
-        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature",
-        "x-customer-cpf": "123.456.789-00",
-        "sentry-trace": "1b1058eb75b649d6a782e11655727794-815a71613cd582f3",
-        "baggage": "sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.testpayload123.signature456",
+        "cookie": "session_id=sess_live_998877665544332211",
+        "x-customer-ssn": "412-88-9012",
+        "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
+        "x-device-mac": "00:1B:44:11:3A:B7",
+        "x-forwarded-for": "73.162.88.41",
+        "sentry-trace": "0fc1c70bb66e40e4a28035b4f4713747-992978425cf9ea45",
+        "baggage": "sentry-trace_id=0fc1c70bb66e40e4a28035b4f4713747,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
       },
       "query_params": {
-        "user_email": "test.user@enterprise.io"
+        "user_email": "jane.doe@enterprise.io",
+        "session_token": "tok_live_9988776655"
       },
       "raw_body": {
-        "batch_id": "BATCH-SETTLE-20261117",
+        "batch_id": "BATCH-ACH-20261117",
         "customer_context": {
           "full_name": "Robert Alexander Vance",
           "email": "robert.vance@corporate.example.com",
-          "cpf": "321.654.987-99",
+          "phone": "+1 (312) 555-0192",
           "ssn": "689-12-3341",
+          "itin": "945-78-5512",
+          "ein": "98-7654321",
           "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt"
         },
         "transactions": [
@@ -303,21 +333,23 @@
             "tx_id": "TX-990011",
             "amount": 5840.0,
             "card_number": "4111-2222-3333-4444",
+            "aba_routing_number": "121000358",
+            "bank_account_number": "445566778899",
             "settlement_code": null
           }
         ]
       }
     },
     "trace": {
-      "trace_id": "1b1058eb75b649d6a782e11655727794",
-      "span_id": "92376c02911036c7",
-      "parent_span_id": "815a71613cd582f3",
+      "trace_id": "0fc1c70bb66e40e4a28035b4f4713747",
+      "span_id": "a0070ced8704921d",
+      "parent_span_id": "992978425cf9ea45",
       "dynamic_sampling_context": {
-        "trace_id": "1b1058eb75b649d6a782e11655727794",
+        "trace_id": "0fc1c70bb66e40e4a28035b4f4713747",
         "environment": "sandbox",
         "release": "dummy-app@0.1.0",
         "public_key": "00000000000000000000000000000000",
-        "sample_rand": "0.344922"
+        "sample_rand": "0.662982"
       }
     },
     "runtime": {
@@ -329,9 +361,12 @@
   "user": {
     "id": "usr_90123",
     "username": "robert.vance",
+    "full_name": "Robert Alexander Vance",
     "email": "robert.vance@corporate.example.com",
-    "ip_address": "189.10.22.105",
-    "cpf": "321.654.987-99"
+    "ip_address": "203.0.113.105",
+    "ssn": "689-12-3341",
+    "itin": "945-78-5512",
+    "ein": "98-7654321"
   },
   "transaction": "dummy_app.main.trigger_breadcrumb_flood",
   "transaction_info": {
@@ -340,455 +375,461 @@
   "tags": {
     "scenario_slug": "breadcrumb_flood_settlement",
     "poc_package": "package_1_dummy_app",
-    "customer_cpf": "321.654.987-99"
+    "us_region": "us-east-1",
+    "customer_ssn": "689-12-3341"
   },
   "breadcrumbs": {
     "values": [
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #1/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #1/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 1,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885425Z",
+        "timestamp": "2026-11-18T12:47:51.899878Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #2/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #2/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 2,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885435Z",
+        "timestamp": "2026-11-18T12:47:51.899884Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #3/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #3/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 3,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885441Z",
+        "timestamp": "2026-11-18T12:47:51.899888Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #4/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #4/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 4,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885448Z",
+        "timestamp": "2026-11-18T12:47:51.899891Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #5/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #5/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 5,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885455Z",
+        "timestamp": "2026-11-18T12:47:51.899895Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #6/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #6/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 6,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885461Z",
+        "timestamp": "2026-11-18T12:47:51.899899Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #7/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #7/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 7,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885469Z",
+        "timestamp": "2026-11-18T12:47:51.899902Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #8/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #8/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 8,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885476Z",
+        "timestamp": "2026-11-18T12:47:51.899906Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #9/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #9/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 9,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885483Z",
+        "timestamp": "2026-11-18T12:47:51.899912Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #10/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #10/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 10,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885490Z",
+        "timestamp": "2026-11-18T12:47:51.899916Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #11/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #11/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 11,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885498Z",
+        "timestamp": "2026-11-18T12:47:51.899919Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #12/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #12/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 12,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885505Z",
+        "timestamp": "2026-11-18T12:47:51.899923Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #13/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #13/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 13,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885512Z",
+        "timestamp": "2026-11-18T12:47:51.899926Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #14/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #14/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 14,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885519Z",
+        "timestamp": "2026-11-18T12:47:51.899930Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #15/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #15/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 15,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885527Z",
+        "timestamp": "2026-11-18T12:47:51.899934Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #16/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #16/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 16,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885532Z",
+        "timestamp": "2026-11-18T12:47:51.899937Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #17/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #17/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 17,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885536Z",
+        "timestamp": "2026-11-18T12:47:51.899941Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #18/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #18/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 18,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885540Z",
+        "timestamp": "2026-11-18T12:47:51.899944Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #19/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #19/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 19,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885544Z",
+        "timestamp": "2026-11-18T12:47:51.899948Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #20/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #20/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 20,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885548Z",
+        "timestamp": "2026-11-18T12:47:51.899952Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #21/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #21/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 21,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885552Z",
+        "timestamp": "2026-11-18T12:47:51.899955Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #22/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #22/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 22,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885556Z",
+        "timestamp": "2026-11-18T12:47:51.899959Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #23/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #23/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 23,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885567Z",
+        "timestamp": "2026-11-18T12:47:51.899964Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #24/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #24/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 24,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885571Z",
+        "timestamp": "2026-11-18T12:47:51.899968Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #25/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #25/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 25,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885575Z",
+        "timestamp": "2026-11-18T12:47:51.899971Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #26/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #26/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 26,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885579Z",
+        "timestamp": "2026-11-18T12:47:51.899975Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #27/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #27/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 27,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885583Z",
+        "timestamp": "2026-11-18T12:47:51.899978Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #28/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #28/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 28,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885588Z",
+        "timestamp": "2026-11-18T12:47:51.899982Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #29/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #29/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 29,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885592Z",
+        "timestamp": "2026-11-18T12:47:51.899986Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #30/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #30/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 30,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885596Z",
+        "timestamp": "2026-11-18T12:47:51.900000Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #31/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #31/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 31,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885600Z",
+        "timestamp": "2026-11-18T12:47:51.900004Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #32/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #32/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 32,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885604Z",
+        "timestamp": "2026-11-18T12:47:51.900007Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #33/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #33/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 33,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885608Z",
+        "timestamp": "2026-11-18T12:47:51.900011Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #34/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #34/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 34,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885613Z",
+        "timestamp": "2026-11-18T12:47:51.900015Z",
         "type": "default"
       },
       {
         "category": "ledger.polling.noise",
-        "message": "[Poll #35/35] Waiting for bank clearing lock on batch BATCH-SETTLE-20261117",
+        "message": "[Poll #35/35] Waiting for Fedwire clearing lock on batch BATCH-ACH-20261117",
         "level": "debug",
         "data": {
           "attempt": 35,
-          "batch_id": "BATCH-SETTLE-20261117",
+          "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-11-18T11:46:14.885621Z",
+        "timestamp": "2026-11-18T12:47:51.900019Z",
         "type": "default"
       },
       {
         "category": "ledger.pii_audit",
-        "message": "Auditing batch BATCH-SETTLE-20261117 for robert.vance@corporate.example.com CPF=321.654.987-99 SSN=689-12-3341",
+        "message": "Auditing batch BATCH-ACH-20261117 for robert.vance@corporate.example.com SSN=689-12-3341 EIN=98-7654321 Phone=+1 (312) 555-0192",
         "level": "info",
         "data": {
           "full_name": "Robert Alexander Vance",
           "email": "robert.vance@corporate.example.com",
-          "cpf": "321.654.987-99",
+          "phone": "+1 (312) 555-0192",
           "ssn": "689-12-3341",
+          "itin": "945-78-5512",
+          "ein": "98-7654321",
           "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt"
         },
-        "timestamp": "2026-11-18T11:46:14.885630Z",
+        "timestamp": "2026-11-18T12:47:51.900023Z",
         "type": "default"
       },
       {
         "category": "ledger.settlement",
-        "message": "Normalizing settlement_code for CPF 321.654.987-99 (robert.vance@corporate.example.com) on card 4111-2222-3333-4444",
+        "message": "Normalizing ACH settlement_code for SSN 689-12-3341 / ITIN 945-78-5512 (robert.vance@corporate.example.com) on card 4111-2222-3333-4444 and ABA routing 121000358",
         "level": "warning",
         "data": {
-          "customer_cpf": "321.654.987-99",
+          "customer_ssn": "689-12-3341",
+          "customer_itin": "945-78-5512",
           "customer_email": "robert.vance@corporate.example.com",
           "card_number": "4111-2222-3333-4444",
+          "aba_routing_number": "121000358",
+          "bank_account_number": "445566778899",
           "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt"
         },
-        "timestamp": "2026-11-18T11:46:14.885639Z",
+        "timestamp": "2026-11-18T12:47:51.900028Z",
         "type": "default"
       }
     ]
@@ -843,16 +884,22 @@
       "connection": "keep-alive",
       "user-agent": "testclient",
       "authorization": "[Filtered]",
-      "x-customer-cpf": "123.456.789-00",
-      "sentry-trace": "1b1058eb75b649d6a782e11655727794-815a71613cd582f3",
-      "baggage": "sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+      "cookie": "[Filtered]",
+      "x-customer-ssn": "412-88-9012",
+      "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
+      "x-device-mac": "00:1B:44:11:3A:B7",
+      "x-forwarded-for": "73.162.88.41",
+      "sentry-trace": "0fc1c70bb66e40e4a28035b4f4713747-992978425cf9ea45",
+      "baggage": "sentry-trace_id=0fc1c70bb66e40e4a28035b4f4713747,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
     },
-    "query_string": "user_email=test.user@enterprise.io",
+    "query_string": "user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
     "url": "http://testserver/api/scenarios/breadcrumb-flood",
     "env": {
-      "REMOTE_ADDR": "testclient"
+      "REMOTE_ADDR": "73.162.88.41"
     },
-    "cookies": {}
+    "cookies": {
+      "session_id": "sess_live_998877665544332211"
+    }
   },
   "release": "dummy-app@0.1.0",
   "environment": "sandbox",
@@ -885,6 +932,16 @@
     "request": {
       "headers": {
         "authorization": {
+          "": {
+            "rem": [
+              [
+                "!config",
+                "s"
+              ]
+            ]
+          }
+        },
+        "cookie": {
           "": {
             "rem": [
               [

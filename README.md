@@ -1,6 +1,17 @@
 # PoC Auto-Remediation Agent (Sentry -> GitHub)
 
-A Proof of Concept (PoC) monorepo for automated triage, deterministic PII sanitization (No-LLM), and autonomous remediation of production exceptions captured by **Sentry**, with direct integration to **GitHub** for opening automated Pull Requests containing Root Cause Analysis (RCA), code patches, and unit tests.
+## Executive Summary
+
+**What this PoC does:**  
+Automates the triage, **deterministic US PII sanitization (No-LLM)**, and autonomous code remediation of production exceptions captured by **Sentry**, opening Pull Requests on **GitHub** containing a Root Cause Analysis (RCA), code fix, and unit tests without ever exposing sensitive user data or secrets to external LLMs.
+
+**Sanitization Algorithms Used ([Package 2 — `src/remediation_agent/sanitizer`](src/remediation_agent/sanitizer/README.md)):**
+- **Recursive Key-Name Denylist & Substring Scrubbing ($O(1)$ Lookup):** Redacts sensitive keys in dictionaries, stack frame local variables (`frame.vars`), and HTTP header tuples (`[[k, v]]`) driven by [`sensitive_fields_config.json`](src/remediation_agent/sanitizer/sensitive_fields_config.json) (Sentry Relay / OWASP pattern).
+- **Quoted Key-Value Literal Scrubbing:** Automatically masks `"key": "value"` literals inside stack trace `pre_context` / `post_context` source lines.
+- **ISO/IEC 7812-1 Luhn Algorithm (Mod-10 Checksum):** Mathematically validates 13–19 digit Credit/Debit Card PANs (Visa, Mastercard, Amex, Discover).
+- **NACHA / ABA Routing Transit Checksum:** Validates 9-digit US bank routing numbers via the official Federal Reserve weighted modulo-10 formula ($3(d_1+d_4+d_7)+7(d_2+d_5+d_8)+1(d_3+d_6+d_9) \equiv 0 \pmod{10}$).
+- **Compiled Deterministic Regexes (US Gov & RFC Standards):** Enforces SSA rules for `US_SSN`, IRS rules for `US_ITIN` and `EIN`, NANP US phone format, US Street Address / `ZIP+4`, RFC 5322/7519 for Emails/JWTs, Cloud Keys (`AKIA...`), and Database Connection URIs.
+- **Run-Length Breadcrumb Deduplication & Sliding Window Truncation:** Collapses repetitive polling/loop breadcrumbs and truncates to the last `max_breadcrumbs` entries while keeping stack trace code lines (`filename`, `function`, `lineno`, `context_line`) 100% intact.
 
 ---
 
@@ -8,7 +19,7 @@ A Proof of Concept (PoC) monorepo for automated triage, deterministic PII saniti
 
 ```mermaid
 flowchart LR
-    A["1. Sentry Alert / Webhook"] --> B["2. Ingestion & Deterministic PII Sanitizer (No-LLM)"]
+    A["1. Sentry Alert / API Fetch"] --> B["2. Deterministic US PII Sanitizer (No-LLM)"]
     B --> C["3. Orchestrator Agent & LLM Engine"]
     C <--> D["4. Repo Context Retrieval (GitHub API)"]
     C --> E["5. GitHub Delivery Engine (AST Check + Branch)"]
@@ -27,24 +38,30 @@ poc-auto-remediation/
 ├── docs/
 │   ├── ARCHITECTURE_AND_WBS.md     # Full Architecture Specification & 5-Package WBS
 │   └── SETUP_AND_RUNBOOK.md        # Step-by-step Setup, Configuration & Execution Guide
-├── fixtures/                       # Real Sentry JSON event payloads with PII (Package 1.3)
+├── fixtures/                       # Real Sentry JSON event payloads with US PII (Package 1.3)
 │   ├── sentry_discount_none_bug.json
 │   ├── sentry_zero_division_installments.json
 │   ├── sentry_type_mismatch_billing.json
 │   ├── sentry_breadcrumb_flood_settlement.json
 │   └── captured/                   # Timestamped event captures (git-ignored)
 ├── src/
-│   ├── dummy_app/                  # Package 1.2 & 1.3: Target FastAPI app with intentional bugs & PII
-│   │   ├── config.py               # Environment-driven runtime configuration
+│   ├── dummy_app/                  # Package 1.2 & 1.3: Target FastAPI app with US PII & bugs
+│   │   ├── config.py               # Environment-driven runtime configuration (.env support)
 │   │   ├── sentry_setup.py         # Sentry SDK initialization + before_send fixture persistence
 │   │   ├── main.py                 # FastAPI endpoints & Sentry scope enrichment
-│   │   ├── ui.py                   # Interactive Web Dashboard for triggering errors & inspecting JSON
+│   │   ├── ui.py                   # Interactive Web Dashboard (Raw PII vs. Sanitized toggle)
 │   │   └── services/
 │   │       ├── checkout_service.py # Scenarios 1 (NoneType Subscript) & 2 (ZeroDivisionError)
 │   │       └── auth_billing_service.py # Scenarios 3 (TypeError float+str) & 4 (Call Stack + 35 Breadcrumbs)
-│   └── remediation_agent/          # Reserved for Packages 2, 3, 4, and 5
+│   └── remediation_agent/
+│       └── sanitizer/              # Package 2: Deterministic US PII Sanitizer (Zero-LLM)
+│           ├── README.md           # Sanitizer Architecture, Algorithms & Customization Guide
+│           ├── sensitive_fields_config.json # Declarative US PII fields & regex configuration
+│           ├── __init__.py
+│           └── pii_sanitizer.py    # sanitize_sentry_event(), sanitize_payload(), sanitize_text()
 ├── tests/
-│   └── test_dummy_app.py           # Automated test suite & offline fixture generator
+│   ├── test_dummy_app.py           # Automated test suite for Dummy App & fixture generation
+│   └── test_pii_sanitizer.py       # Package 2.3 Redaction Suite (asserts 0% PII survival)
 └── pyproject.toml                  # Poetry configuration, dependencies & tool settings
 ```
 
@@ -58,20 +75,25 @@ cd poc-auto-remediation
 poetry install
 ```
 
-### 3.2. Start the Dummy App Web Dashboard
+### 3.2. Start the Dummy App & Sanitizer Inspector
+Configure your `SENTRY_DSN` in `.env` (copied from `.env.copy`), then run:
 ```bash
-# Option A: Local Offline Sandbox Mode (generates full Sentry SDK JSON fixtures in fixtures/ without cloud upload)
 poetry run uvicorn dummy_app.main:app --reload --port 8000
-
-# Option B: Connected to Sentry Cloud Sandbox (sends events to Sentry AND saves local fixtures)
-SENTRY_DSN="https://<public_key>@o0.ingest.sentry.io/<project_id>" poetry run uvicorn dummy_app.main:app --reload --port 8000
 ```
 
 Open **`http://localhost:8000`** in your browser:
-1. Optionally paste or update your `SENTRY_DSN` directly in the top configuration bar without restarting the server.
-2. Click any of the **4 Error Scenario buttons** (or click **"Trigger All Scenarios"**) to trigger the exception with realistic PII and inspect the raw Sentry Event JSON payload right in the browser.
+1. Click any of the **4 Error Scenario buttons** (or click **"⚡ Trigger All Scenarios"**) to send the exception with US PII to Sentry and save the local JSON fixture in `fixtures/`.
+2. Use the **`🔴 Raw (Unsanitized PII)`** and **`🟢 Sanitized for LLM (Package 2)`** toggle buttons in the inspector panel to compare the raw Sentry event against the deterministically masked payload ready for the LLM.
 
-### 3.3. Run Linter & Automated Tests
+### 3.3. Using the Package 2 Sanitizer Function in Code
+Whenever an error event is fetched from the Sentry API or received via Webhook, pass the dictionary directly to `sanitize_sentry_event` before calling the LLM:
+```python
+from remediation_agent.sanitizer import sanitize_sentry_event
+
+sanitized_event = sanitize_sentry_event(raw_sentry_event, max_breadcrumbs=10)
+```
+
+### 3.4. Run Linter & Automated Tests
 ```bash
 poetry run ruff check .
 poetry run pytest -v
@@ -79,18 +101,19 @@ poetry run pytest -v
 
 ---
 
-## 4. Programmed Error & PII Scenarios (Package 1.2 & 1.3)
+## 4. Programmed Error & US PII Scenarios (Package 1.2 & 1.3)
 
-| # | Endpoint | Exception | Target File / Function | Injected PII Vectors | PoC Validation Goal |
-|---|----------|-----------|------------------------|----------------------|---------------------|
-| **1** | `POST /api/scenarios/discount-bug` | `TypeError: 'NoneType' object is not subscriptable` | `src/dummy_app/services/checkout_service.py` (`apply_promotional_discount`) | CPF, Credit Card PAN, CVV, Email, Phone, Bearer JWT | Validate null-safe dictionary handling (`.get()`) and redaction of card/CPF inside `frame.vars`. |
-| **2** | `POST /api/scenarios/zero-division` | `ZeroDivisionError: float division by zero` | `src/dummy_app/services/checkout_service.py` (`calculate_installment_plan`) | CPF, SSN, Full Card Number, Bearer Token, IP | Validate mathematical guard (`installments <= 0`) and SSN/CPF redaction in breadcrumbs. |
-| **3** | `POST /api/scenarios/type-mismatch` | `TypeError: unsupported operand type(s) for +: 'float' and 'str'` | `src/dummy_app/services/auth_billing_service.py` (`process_recurring_charge`) | Plaintext `password`, `api_secret_key`, Bearer JWT, SSN, CPF | Validate type casting (`float()`) and strict credential scrubbing in local variables. |
-| **4** | `POST /api/scenarios/breadcrumb-flood` | `AttributeError: 'NoneType' object has no attribute 'upper'` | `src/dummy_app/services/auth_billing_service.py` (`reconcile_settlement_batch` $\rightarrow$ `_audit_customer_entries` $\rightarrow$ `_extract_primary_transaction`) | 35 noisy polling breadcrumbs + CPF, SSN, Card & Token | Validate breadcrumb truncation (Package 2) and multi-frame Context Retrieval (Package 4.2). |
+| # | Endpoint | Exception | Target File / Function | Injected US PII & Secrets | PoC Validation Goal |
+|---|----------|-----------|------------------------|---------------------------|---------------------|
+| **1** | `POST /api/scenarios/discount-bug` | `TypeError: 'NoneType' object is not subscriptable` | `src/dummy_app/services/checkout_service.py` (`apply_promotional_discount`) | SSN, ITIN, US Driver's License, DOB, US Address, ZIP+4, NANP Phone, Visa PAN, CVV, Expiry, IPv4, MAC, Device ID | Validate null-safe dictionary handling (`.get()`) and consumer CCPA/PCI scrubbing in `frame.vars`. |
+| **2** | `POST /api/scenarios/zero-division` | `ZeroDivisionError: float division by zero` | `src/dummy_app/services/checkout_service.py` (`calculate_installment_plan`) | SSN, EIN (Tax ID), US Passport, ABA Routing Number, US Bank Account, IBAN, SWIFT/BIC, Mastercard PAN, IPv6, JWT | Validate mathematical guard (`installments <= 0`) and NACHA/ACH banking redaction. |
+| **3** | `POST /api/scenarios/type-mismatch` | `TypeError: unsupported operand type(s) for +: 'float' and 'str'` | `src/dummy_app/services/auth_billing_service.py` (`process_recurring_charge`) | Plaintext `password`, `api_secret_key`, AWS Key, Postgres DB URI, Session Cookie, Bearer JWT, Amex 15-digit PAN, 4-digit CID, SSN, DOB | Validate type casting (`float()`) and strict SOC2 credential scrubbing. |
+| **4** | `POST /api/scenarios/breadcrumb-flood` | `AttributeError: 'NoneType' object has no attribute 'upper'` | `src/dummy_app/services/auth_billing_service.py` (`reconcile_settlement_batch` $\rightarrow$ `_audit_customer_entries` $\rightarrow$ `_extract_primary_transaction`) | 35 noisy Fedwire polling breadcrumbs + SSN, ITIN, EIN, ABA Routing, Bank Account, Visa PAN, NANP Phone, JWT | Validate breadcrumb deduplication/truncation (Package 2) and multi-frame Context Retrieval (Package 4.2). |
 
 ---
 
 ## 5. Detailed Documentation
 
+- **[Sanitizer Architecture, Algorithms & Customization Guide](src/remediation_agent/sanitizer/README.md)**: Deep dive into the Package 2 deterministic PII scrubber and how to edit [`sensitive_fields_config.json`](src/remediation_agent/sanitizer/sensitive_fields_config.json).
 - **[Architecture & Work Breakdown Structure (WBS)](docs/ARCHITECTURE_AND_WBS.md)**: Full specification of all components and the 5 work packages adapted for **Sentry -> GitHub**.
 - **[Step-by-Step Setup & Operational Runbook](docs/SETUP_AND_RUNBOOK.md)**: Complete instructions on how to configure GitHub, Sentry Sandbox, Local Webhook Tunnels, and execute every stage of the PoC.

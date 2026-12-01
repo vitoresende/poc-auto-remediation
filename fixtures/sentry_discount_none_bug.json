@@ -17,9 +17,9 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/main.py",
               "function": "trigger_discount_bug",
               "module": "dummy_app.main",
-              "lineno": 197,
+              "lineno": 232,
               "pre_context": [
-                "                \"cpf\": \"123.456.789-00\",",
+                "                \"zip_code\": \"78701-1234\",",
                 "            },",
                 "            request_payload=order_payload,",
                 "        )",
@@ -42,7 +42,7 @@
                   "raw_path": "b'/api/scenarios/discount-bug'",
                   "root_path": "''",
                   "scheme": "'http'",
-                  "query_string": "b'user_email=test.user@enterprise.io'",
+                  "query_string": "b'user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655'",
                   "headers": [
                     [
                       "b'host'",
@@ -70,19 +70,19 @@
                     ],
                     [
                       "b'authorization'",
-                      "b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature'"
+                      "b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.testpayload123.signature456'"
                     ],
                     [
-                      "b'x-customer-cpf'",
-                      "b'123.456.789-00'"
+                      "b'cookie'",
+                      "b'session_id=sess_live_998877665544332211'"
                     ],
                     [
-                      "b'sentry-trace'",
-                      "b'1b1058eb75b649d6a782e11655727794-815a71613cd582f3'"
+                      "b'x-customer-ssn'",
+                      "b'412-88-9012'"
                     ],
                     [
-                      "b'baggage'",
-                      "b'sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000'"
+                      "b'x-api-key'",
+                      "b'api_key_mock_51NzPiiSecretKey987654321'"
                     ]
                   ],
                   "client": [
@@ -99,17 +99,27 @@
                   "customer": {
                     "full_name": "'Jane Marie Doe'",
                     "email": "'jane.doe@enterprise.io'",
-                    "cpf": "'123.456.789-00'",
-                    "phone": "'+1-415-555-0198'"
+                    "ssn": "'412-88-9012'",
+                    "itin": "'912-70-1234'",
+                    "dob": "'04/23/1988'",
+                    "phone": "'+1 (415) 555-0198'",
+                    "driver_license": "'D1234567'",
+                    "street_address": "'742 Evergreen Terrace, Austin, TX 78701-1234'",
+                    "zip_code": "'78701-1234'"
                   },
                   "payment_card": {
                     "holder": "'JANE M DOE'",
                     "number": "'4532-7788-9900-1234'",
                     "cvv": "'842'",
                     "expiration": "'09/29'"
+                  },
+                  "device_metadata": {
+                    "ip_address": "'73.162.88.41'",
+                    "mac_address": "'00:1B:44:11:3A:B7'",
+                    "device_id": "'dev_ios_99887766-5544-3322-1100'"
                   }
                 },
-                "scope": "<Scope id=0x7df27bf3e040 name=None type=ScopeType.CURRENT>",
+                "scope": "<Scope id=0x7afd021caa40 name=None type=ScopeType.CURRENT>",
                 "exc": "TypeError(\"'NoneType' object is not subscriptable\")"
               },
               "in_app": true
@@ -119,7 +129,7 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/services/checkout_service.py",
               "function": "apply_promotional_discount",
               "module": "dummy_app.services.checkout_service",
-              "lineno": 39,
+              "lineno": 65,
               "pre_context": [
                 "",
                 "    subtotal = float(order_payload.get(\"subtotal\", 0.0))",
@@ -143,21 +153,36 @@
                   "customer": {
                     "full_name": "'Jane Marie Doe'",
                     "email": "'jane.doe@enterprise.io'",
-                    "cpf": "'123.456.789-00'",
-                    "phone": "'+1-415-555-0198'"
+                    "ssn": "'412-88-9012'",
+                    "itin": "'912-70-1234'",
+                    "dob": "'04/23/1988'",
+                    "phone": "'+1 (415) 555-0198'",
+                    "driver_license": "'D1234567'",
+                    "street_address": "'742 Evergreen Terrace, Austin, TX 78701-1234'",
+                    "zip_code": "'78701-1234'"
                   },
                   "payment_card": {
                     "holder": "'JANE M DOE'",
                     "number": "'4532-7788-9900-1234'",
                     "cvv": "'842'",
                     "expiration": "'09/29'"
+                  },
+                  "device_metadata": {
+                    "ip_address": "'73.162.88.41'",
+                    "mac_address": "'00:1B:44:11:3A:B7'",
+                    "device_id": "'dev_ios_99887766-5544-3322-1100'"
                   }
                 },
                 "customer": {
                   "full_name": "'Jane Marie Doe'",
                   "email": "'jane.doe@enterprise.io'",
-                  "cpf": "'123.456.789-00'",
-                  "phone": "'+1-415-555-0198'"
+                  "ssn": "'412-88-9012'",
+                  "itin": "'912-70-1234'",
+                  "dob": "'04/23/1988'",
+                  "phone": "'+1 (415) 555-0198'",
+                  "driver_license": "'D1234567'",
+                  "street_address": "'742 Evergreen Terrace, Austin, TX 78701-1234'",
+                  "zip_code": "'78701-1234'"
                 },
                 "payment_card": {
                   "holder": "'JANE M DOE'",
@@ -165,12 +190,17 @@
                   "cvv": "'842'",
                   "expiration": "'09/29'"
                 },
+                "device_meta": {
+                  "ip_address": "'73.162.88.41'",
+                  "mac_address": "'00:1B:44:11:3A:B7'",
+                  "device_id": "'dev_ios_99887766-5544-3322-1100'"
+                },
+                "customer_name": "'Jane Marie Doe'",
                 "customer_email": "'jane.doe@enterprise.io'",
-                "customer_cpf": "'123.456.789-00'",
-                "card_number": "'4532-7788-9900-1234'",
-                "card_cvv": "'842'",
-                "subtotal": "459.9",
-                "discount_block": "None"
+                "customer_ssn": "'412-88-9012'",
+                "customer_itin": "'912-70-1234'",
+                "customer_dob": "'04/23/1988'",
+                "customer_phone": "'+1 (415) 555-0198'"
               },
               "in_app": true
             }
@@ -179,11 +209,11 @@
       }
     ]
   },
-  "event_id": "262d2ef12d8d41f5bd5719daed0d6084",
-  "timestamp": "2026-11-18T11:46:14.797287Z",
+  "event_id": "098e05ecab4348bf92afe80c4adb2bd1",
+  "timestamp": "2026-11-18T12:47:51.812793Z",
   "contexts": {
     "http_request_pii": {
-      "url": "http://testserver/api/scenarios/discount-bug?user_email=test.user@enterprise.io",
+      "url": "http://testserver/api/scenarios/discount-bug?user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
       "method": "POST",
       "headers": {
         "host": "testserver",
@@ -192,13 +222,18 @@
         "accept-encoding": "gzip, deflate",
         "connection": "keep-alive",
         "user-agent": "testclient",
-        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature",
-        "x-customer-cpf": "123.456.789-00",
-        "sentry-trace": "1b1058eb75b649d6a782e11655727794-815a71613cd582f3",
-        "baggage": "sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.testpayload123.signature456",
+        "cookie": "session_id=sess_live_998877665544332211",
+        "x-customer-ssn": "412-88-9012",
+        "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
+        "x-device-mac": "00:1B:44:11:3A:B7",
+        "x-forwarded-for": "73.162.88.41",
+        "sentry-trace": "0fc1c70bb66e40e4a28035b4f4713747-992978425cf9ea45",
+        "baggage": "sentry-trace_id=0fc1c70bb66e40e4a28035b4f4713747,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
       },
       "query_params": {
-        "user_email": "test.user@enterprise.io"
+        "user_email": "jane.doe@enterprise.io",
+        "session_token": "tok_live_9988776655"
       },
       "raw_body": {
         "order_id": "ORD-2026-9981",
@@ -207,27 +242,37 @@
         "customer": {
           "full_name": "Jane Marie Doe",
           "email": "jane.doe@enterprise.io",
-          "cpf": "123.456.789-00",
-          "phone": "+1-415-555-0198"
+          "ssn": "412-88-9012",
+          "itin": "912-70-1234",
+          "dob": "04/23/1988",
+          "phone": "+1 (415) 555-0198",
+          "driver_license": "D1234567",
+          "street_address": "742 Evergreen Terrace, Austin, TX 78701-1234",
+          "zip_code": "78701-1234"
         },
         "payment_card": {
           "holder": "JANE M DOE",
           "number": "4532-7788-9900-1234",
           "cvv": "842",
           "expiration": "09/29"
+        },
+        "device_metadata": {
+          "ip_address": "73.162.88.41",
+          "mac_address": "00:1B:44:11:3A:B7",
+          "device_id": "dev_ios_99887766-5544-3322-1100"
         }
       }
     },
     "trace": {
-      "trace_id": "1b1058eb75b649d6a782e11655727794",
-      "span_id": "b02d6dd7976847f5",
-      "parent_span_id": "815a71613cd582f3",
+      "trace_id": "0fc1c70bb66e40e4a28035b4f4713747",
+      "span_id": "922ce47af5ecd8c3",
+      "parent_span_id": "992978425cf9ea45",
       "dynamic_sampling_context": {
-        "trace_id": "1b1058eb75b649d6a782e11655727794",
+        "trace_id": "0fc1c70bb66e40e4a28035b4f4713747",
         "environment": "sandbox",
         "release": "dummy-app@0.1.0",
         "public_key": "00000000000000000000000000000000",
-        "sample_rand": "0.344922"
+        "sample_rand": "0.662982"
       }
     },
     "runtime": {
@@ -239,9 +284,13 @@
   "user": {
     "id": "usr_88412",
     "username": "jane.doe",
+    "full_name": "Jane Marie Doe",
     "email": "jane.doe@enterprise.io",
-    "ip_address": "187.45.122.91",
-    "cpf": "123.456.789-00"
+    "ip_address": "73.162.88.41",
+    "ssn": "412-88-9012",
+    "itin": "912-70-1234",
+    "driver_license": "D1234567",
+    "zip_code": "78701-1234"
   },
   "transaction": "dummy_app.main.trigger_discount_bug",
   "transaction_info": {
@@ -250,21 +299,28 @@
   "tags": {
     "scenario_slug": "discount_none_bug",
     "poc_package": "package_1_dummy_app",
-    "customer_cpf": "123.456.789-00"
+    "us_region": "us-east-1",
+    "customer_ssn": "412-88-9012"
   },
   "breadcrumbs": {
     "values": [
       {
         "category": "checkout.validation",
-        "message": "Validating checkout cart for customer CPF 123.456.789-00 (jane.doe@enterprise.io)",
+        "message": "Validating checkout cart for Jane Marie Doe (SSN=412-88-9012, ITIN=912-70-1234, DOB=04/23/1988, Phone=+1 (415) 555-0198, Email=jane.doe@enterprise.io, Address=742 Evergreen Terrace, Austin, TX 78701-1234, ZIP=78701-1234)",
         "level": "info",
         "data": {
-          "customer_cpf": "123.456.789-00",
+          "customer_name": "Jane Marie Doe",
           "customer_email": "jane.doe@enterprise.io",
+          "customer_ssn": "412-88-9012",
+          "customer_itin": "912-70-1234",
+          "driver_license": "D1234567",
+          "shipping_address": "742 Evergreen Terrace, Austin, TX 78701-1234",
+          "zip_code": "78701-1234",
           "card_pan": "4532-7788-9900-1234",
-          "card_cvv": "842"
+          "card_cvv": "842",
+          "card_expiry": "09/29"
         },
-        "timestamp": "2026-11-18T11:46:14.796114Z",
+        "timestamp": "2026-11-18T12:47:51.811799Z",
         "type": "default"
       }
     ]
@@ -319,16 +375,22 @@
       "connection": "keep-alive",
       "user-agent": "testclient",
       "authorization": "[Filtered]",
-      "x-customer-cpf": "123.456.789-00",
-      "sentry-trace": "1b1058eb75b649d6a782e11655727794-815a71613cd582f3",
-      "baggage": "sentry-trace_id=1b1058eb75b649d6a782e11655727794,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+      "cookie": "[Filtered]",
+      "x-customer-ssn": "412-88-9012",
+      "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
+      "x-device-mac": "00:1B:44:11:3A:B7",
+      "x-forwarded-for": "73.162.88.41",
+      "sentry-trace": "0fc1c70bb66e40e4a28035b4f4713747-992978425cf9ea45",
+      "baggage": "sentry-trace_id=0fc1c70bb66e40e4a28035b4f4713747,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
     },
-    "query_string": "user_email=test.user@enterprise.io",
+    "query_string": "user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
     "url": "http://testserver/api/scenarios/discount-bug",
     "env": {
-      "REMOTE_ADDR": "testclient"
+      "REMOTE_ADDR": "73.162.88.41"
     },
-    "cookies": {}
+    "cookies": {
+      "session_id": "sess_live_998877665544332211"
+    }
   },
   "release": "dummy-app@0.1.0",
   "environment": "sandbox",
@@ -358,9 +420,30 @@
   },
   "platform": "python",
   "_meta": {
+    "breadcrumbs": {
+      "values": {
+        "0": {
+          "data": {
+            "": {
+              "len": 12
+            }
+          }
+        }
+      }
+    },
     "request": {
       "headers": {
         "authorization": {
+          "": {
+            "rem": [
+              [
+                "!config",
+                "s"
+              ]
+            ]
+          }
+        },
+        "cookie": {
           "": {
             "rem": [
               [

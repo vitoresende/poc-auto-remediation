@@ -3,7 +3,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sentry Dummy App — Auto-Remediation Agent PoC</title>
+  <title>Sentry Dummy App — Auto-Remediation Agent PoC (US PII)</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
@@ -12,13 +12,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium mb-2">
-          Package 1 (1.1, 1.2 &amp; 1.3) • Sentry + GitHub Auto-Remediation PoC
+          Package 1 &amp; Package 2 • US PII Sentry Generator &amp; Deterministic Sanitizer
         </div>
         <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
-          Sentry Error &amp; PII Generator (Dummy App)
+          Sentry US Error &amp; PII Generator + Sanitizer Preview
         </h1>
         <p class="text-slate-400 text-sm mt-1">
-          Trigger realistic runtime exceptions containing PII (CPF, SSN, Credit Card, Password, Bearer JWT, Email) and export JSON fixtures automatically.
+          Trigger exceptions with US PII (SSN, ITIN, EIN, ABA Routing, Bank Account, Credit Cards, Driver's License, Address, ZIP+4, Secrets) and test the Package 2 deterministic sanitizer.
         </p>
       </div>
       <div class="flex items-center gap-3">
@@ -26,7 +26,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           onclick="triggerAllScenarios()"
           class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-900/30 transition cursor-pointer"
         >
-          ⚡ Trigger All Scenarios (Generate 4 Fixtures)
+          ⚡ Trigger All Scenarios (Generate 4 US Fixtures)
         </button>
       </div>
     </header>
@@ -71,13 +71,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             </span>
             <span class="text-xs text-slate-500 font-mono">checkout_service.py</span>
           </div>
-          <h2 class="text-base font-semibold text-white">1. Checkout Without Coupon (NoneType Discount)</h2>
+          <h2 class="text-base font-semibold text-white">1. Checkout Without Coupon (US Consumer PII)</h2>
           <p class="text-xs text-slate-400 mt-1">
-            Simulates an order where <code>discount: null</code> causes a crash when indexing <code>discount["percentage"]</code>.
+            Simulates an order where <code>discount: null</code> crashes when indexing <code>discount["percentage"]</code>.
           </p>
           <div class="mt-3 text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 font-mono space-y-1">
-            <div><span class="text-amber-400">Injected PII:</span> CPF, Credit Card PAN, CVV, Email, Bearer JWT</div>
-            <div><span class="text-indigo-400">Fixture:</span> fixtures/sentry_discount_none_bug.json</div>
+            <div><span class="text-amber-400">US PII:</span> SSN, ITIN, Driver's License, DOB, US Address, ZIP+4, NANP Phone</div>
+            <div><span class="text-emerald-400">PCI / Network:</span> Visa PAN, CVV, Expiry, IPv4, MAC Address, Device ID</div>
           </div>
         </div>
         <button
@@ -97,13 +97,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             </span>
             <span class="text-xs text-slate-500 font-mono">checkout_service.py</span>
           </div>
-          <h2 class="text-base font-semibold text-white">2. Installment Plan Division by Zero</h2>
+          <h2 class="text-base font-semibold text-white">2. Installment Plan Division by Zero (ACH &amp; Tax IDs)</h2>
           <p class="text-xs text-slate-400 mt-1">
-            Simulates a one-click checkout payload passing <code>installments: 0</code>, raising <code>ZeroDivisionError</code>.
+            Simulates a one-click checkout passing <code>installments: 0</code>, raising <code>ZeroDivisionError</code>.
           </p>
           <div class="mt-3 text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 font-mono space-y-1">
-            <div><span class="text-amber-400">Injected PII:</span> CPF, SSN, Full Card Number, Bearer Token, Full Name</div>
-            <div><span class="text-indigo-400">Fixture:</span> fixtures/sentry_zero_division_installments.json</div>
+            <div><span class="text-amber-400">US PII:</span> SSN, EIN (Federal Tax ID), US Passport, Full Name, IPv6</div>
+            <div><span class="text-emerald-400">ACH / Banking:</span> ABA Routing, US Bank Account, IBAN, SWIFT/BIC, Mastercard</div>
           </div>
         </div>
         <button
@@ -123,13 +123,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             </span>
             <span class="text-xs text-slate-500 font-mono">auth_billing_service.py</span>
           </div>
-          <h2 class="text-base font-semibold text-white">3. Recurring Billing Unparsed String Fee</h2>
+          <h2 class="text-base font-semibold text-white">3. Recurring Billing String Fee (SOC2 Secrets &amp; Amex)</h2>
           <p class="text-xs text-slate-400 mt-1">
             Adds <code>base_plan_price (float) + gateway_fee_override ("14.90")</code> with live credentials in scope.
           </p>
           <div class="mt-3 text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 font-mono space-y-1">
-            <div><span class="text-amber-400">Injected PII:</span> Plaintext Password, API Secret Key, SSN, CPF, JWT</div>
-            <div><span class="text-indigo-400">Fixture:</span> fixtures/sentry_type_mismatch_billing.json</div>
+            <div><span class="text-amber-400">SOC2 Secrets:</span> Password, API Key, AWS Key, Postgres DB URI, Session Cookie, JWT</div>
+            <div><span class="text-emerald-400">US PII / PCI:</span> Amex 15-digit PAN, 4-digit CID, SSN, DOB, CA Street Address</div>
           </div>
         </div>
         <button
@@ -149,13 +149,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             </span>
             <span class="text-xs text-slate-500 font-mono">auth_billing_service.py</span>
           </div>
-          <h2 class="text-base font-semibold text-white">4. Multi-Level Call Stack &amp; Breadcrumb Flood</h2>
+          <h2 class="text-base font-semibold text-white">4. Multi-Level Call Stack &amp; Fedwire Breadcrumb Flood</h2>
           <p class="text-xs text-slate-400 mt-1">
             3 nested function calls + 35 redundant polling breadcrumbs before crashing on <code>settlement_code.upper()</code>.
           </p>
           <div class="mt-3 text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 font-mono space-y-1">
-            <div><span class="text-amber-400">PII + Noise:</span> 35 polling logs + CPF, SSN, Credit Card &amp; Token</div>
-            <div><span class="text-indigo-400">Fixture:</span> fixtures/sentry_breadcrumb_flood_settlement.json</div>
+            <div><span class="text-amber-400">PII + Noise:</span> 35 polling logs + SSN, ITIN, EIN, NANP Phone, Email</div>
+            <div><span class="text-emerald-400">ACH / Banking:</span> ABA Routing, Bank Account, Visa Card PAN, Bearer JWT</div>
           </div>
         </div>
         <button
@@ -176,7 +176,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <button onclick="loadFixtures()" class="text-xs text-indigo-400 hover:underline cursor-pointer">Refresh</button>
         </div>
         <p class="text-xs text-slate-400 mb-3">
-          Click a fixture file to inspect the raw Sentry payload containing unsanitized PII:
+          Click a fixture to inspect its Raw Sentry Payload or test the Package 2 PII Sanitizer:
         </p>
         <ul id="fixtures-list" class="space-y-2 text-xs font-mono text-slate-300">
           <li class="text-slate-500">No fixtures generated yet.</li>
@@ -188,13 +188,28 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-semibold text-white" id="inspector-title">
-              🔍 Sentry Payload Inspector (Raw Event with PII)
+              🔍 Sentry Payload Inspector
             </h3>
             <p class="text-xs text-slate-400" id="inspector-subtitle">
-              Trigger a scenario above to inspect the exact JSON payload captured by the Sentry SDK.
+              Trigger a scenario or select a fixture to compare Raw PII vs. Sanitized Output.
             </p>
           </div>
-          <span id="event-badge" class="hidden px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-mono"></span>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-raw"
+              onclick="switchView('raw')"
+              class="px-3 py-1 rounded text-xs font-semibold bg-rose-600 text-white cursor-pointer"
+            >
+              🔴 Raw (Unsanitized PII)
+            </button>
+            <button
+              id="btn-sanitized"
+              onclick="switchView('sanitized')"
+              class="px-3 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+            >
+              🟢 Sanitized for LLM (Package 2)
+            </button>
+          </div>
         </div>
         <pre
           id="json-viewer"
@@ -205,6 +220,29 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   </div>
 
   <script>
+    let currentRawPayload = null;
+    let currentSanitizedPayload = null;
+    let activeMode = 'raw';
+
+    function switchView(mode) {
+      activeMode = mode;
+      const btnRaw = document.getElementById('btn-raw');
+      const btnSan = document.getElementById('btn-sanitized');
+      if (mode === 'raw') {
+        btnRaw.className = 'px-3 py-1 rounded text-xs font-semibold bg-rose-600 text-white cursor-pointer';
+        btnSan.className = 'px-3 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+        if (currentRawPayload) {
+          document.getElementById('json-viewer').textContent = JSON.stringify(currentRawPayload, null, 2);
+        }
+      } else {
+        btnSan.className = 'px-3 py-1 rounded text-xs font-semibold bg-emerald-600 text-white cursor-pointer';
+        btnRaw.className = 'px-3 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+        if (currentSanitizedPayload) {
+          document.getElementById('json-viewer').textContent = JSON.stringify(currentSanitizedPayload, null, 2);
+        }
+      }
+    }
+
     async function refreshStatus() {
       const res = await fetch('/api/config/sentry');
       const data = await res.json();
@@ -252,14 +290,15 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     async function viewFixture(filename) {
-      const res = await fetch(`/api/fixtures/${encodeURIComponent(filename)}`);
-      const data = await res.json();
+      const [rawRes, sanRes] = await Promise.all([
+        fetch(`/api/fixtures/${encodeURIComponent(filename)}`),
+        fetch(`/api/fixtures/${encodeURIComponent(filename)}/sanitized`)
+      ]);
+      currentRawPayload = await rawRes.json();
+      currentSanitizedPayload = await sanRes.json();
       document.getElementById('inspector-title').textContent = `📄 Fixture: fixtures/${filename}`;
-      document.getElementById('inspector-subtitle').textContent = `Event ID: ${data.event_id || 'N/A'} • Transaction: ${data.transaction || 'N/A'}`;
-      const badge = document.getElementById('event-badge');
-      badge.classList.remove('hidden');
-      badge.textContent = `event_id: ${data.event_id || 'N/A'}`;
-      document.getElementById('json-viewer').textContent = JSON.stringify(data, null, 2);
+      document.getElementById('inspector-subtitle').textContent = `Event ID: ${currentRawPayload.event_id || 'N/A'} • Toggle between Raw PII and Sanitized LLM Output`;
+      switchView(activeMode);
     }
 
     async function triggerScenario(slug) {
@@ -268,18 +307,20 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiY3BmIjoiMTIzLjQ1Ni43ODktMDAiLCJlbWFpbCI6ImphbmUuZG9lQGVudGVycHJpc2UuaW8ifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
-          'X-Customer-CPF': '123.456.789-00',
-          'X-Api-Key': 'api_key_mock_51NzPiiSecretKey987654321'
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwic3NuIjoiNDEyLTg4LTkwMTIiLCJlbWFpbCI6ImphbmUuZG9lQGVudGVycHJpc2UuaW8ifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+          'Cookie': 'session_id=sess_live_998877665544332211',
+          'X-Customer-SSN': '412-88-9012',
+          'X-Api-Key': 'api_key_mock_51NzPiiSecretKey987654321',
+          'X-Device-Mac': '00:1B:44:11:3A:B7',
+          'X-Forwarded-For': '73.162.88.41'
         }
       });
       const result = await res.json();
-      const badge = document.getElementById('event-badge');
-      badge.classList.remove('hidden');
-      badge.textContent = `event_id: ${result.sentry_event_id || 'captured'}`;
+      currentRawPayload = result.sentry_payload_preview || result;
+      currentSanitizedPayload = result.sanitized_payload_preview || result;
       document.getElementById('inspector-title').textContent = `🚨 Captured Exception: ${result.exception_type}`;
       document.getElementById('inspector-subtitle').textContent = `Saved to: ${result.saved_fixture || 'fixtures/'} • Sent to Remote Sentry: ${result.sent_to_remote_sentry ? 'Yes' : 'Local Offline Mode'}`;
-      document.getElementById('json-viewer').textContent = JSON.stringify(result.sentry_payload_preview || result, null, 2);
+      switchView(activeMode);
       await loadFixtures();
     }
 

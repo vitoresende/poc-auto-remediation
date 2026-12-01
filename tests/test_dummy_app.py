@@ -1,8 +1,9 @@
-"""Tests for the Sentry Dummy App & offline fixture generation (Package 1.2 & 1.3)."""
+"""Tests for the Sentry Dummy App & offline US PII fixture generation (Package 1.2 & 1.3)."""
 
 from fastapi.testclient import TestClient
 
 from dummy_app.main import app
+from dummy_app.sentry_setup import init_sentry
 from dummy_app.services.auth_billing_service import (
     process_recurring_charge,
     reconcile_settlement_batch,
@@ -12,6 +13,7 @@ from dummy_app.services.checkout_service import (
     calculate_installment_plan,
 )
 
+init_sentry(custom_dsn="")
 client = TestClient(app)
 
 
@@ -30,7 +32,7 @@ def test_happy_path_services_when_inputs_are_valid() -> None:
         {
             "subtotal": 200.0,
             "discount": {"percentage": 10.0},
-            "customer": {"email": "ok@example.com", "cpf": "111.222.333-44"},
+            "customer": {"email": "ok@example.com", "ssn": "412-88-9012"},
         }
     )
     assert discount_result["final_total"] == 180.0
@@ -64,7 +66,7 @@ def test_happy_path_services_when_inputs_are_valid() -> None:
     assert settlement_result["settlement_code"] == "STL-900"
 
 
-def test_scenario_endpoints_capture_sentry_events_with_pii_and_save_fixtures() -> None:
+def test_scenario_endpoints_capture_sentry_events_with_us_pii_and_save_fixtures() -> None:
     scenarios = [
         ("discount-bug", "discount_none_bug", "TypeError"),
         ("zero-division", "zero_division_installments", "ZeroDivisionError"),
@@ -74,10 +76,14 @@ def test_scenario_endpoints_capture_sentry_events_with_pii_and_save_fixtures() -
 
     for route_slug, scenario_slug, expected_exc in scenarios:
         response = client.post(
-            f"/api/scenarios/{route_slug}?user_email=test.user@enterprise.io",
+            f"/api/scenarios/{route_slug}?user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
             headers={
-                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature",
-                "X-Customer-CPF": "123.456.789-00",
+                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.testpayload123.signature456",
+                "Cookie": "session_id=sess_live_998877665544332211",
+                "X-Customer-SSN": "412-88-9012",
+                "X-Api-Key": "api_key_mock_51NzPiiSecretKey987654321",
+                "X-Device-Mac": "00:1B:44:11:3A:B7",
+                "X-Forwarded-For": "73.162.88.41",
             },
         )
         assert response.status_code == 500
@@ -93,6 +99,7 @@ def test_scenario_endpoints_capture_sentry_events_with_pii_and_save_fixtures() -
         assert "exception" in event_preview
         assert "breadcrumbs" in event_preview
         assert "user" in event_preview
+        assert data["sanitized_payload_preview"] is not None
 
     fixtures_res = client.get("/api/fixtures")
     assert fixtures_res.status_code == 200

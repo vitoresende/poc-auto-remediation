@@ -21,14 +21,15 @@ from dummy_app.services.checkout_service import (
     calculate_installment_plan,
 )
 from dummy_app.ui import DASHBOARD_HTML
+from remediation_agent.sanitizer import sanitize_sentry_event
 
 init_sentry()
 
 app = FastAPI(
     title="Sentry Dummy App — Auto-Remediation Agent PoC",
     description=(
-        "Target test application (Package 1.2 & 1.3) for controlled generation of runtime exceptions "
-        "containing PII (CPF, SSN, Credit Cards, Passwords, Bearer Tokens, and Emails) in Sentry."
+        "Target US test application (Package 1.2 & 1.3) for controlled generation of runtime exceptions "
+        "containing US PII, PCI-DSS financial data, and SOC2 secrets in Sentry, plus Package 2 sanitization preview."
     ),
     version="0.1.0",
 )
@@ -45,10 +46,11 @@ def _configure_sentry_scope_with_pii(
     user_info: dict[str, Any],
     request_payload: dict[str, Any],
 ) -> None:
-    """Attach rich PII context (user, tags, headers, body) to the active Sentry scope."""
+    """Attach rich US PII context (user, tags, headers, body) to the active Sentry scope."""
     scope.set_tag("scenario_slug", scenario_slug)
     scope.set_tag("poc_package", "package_1_dummy_app")
-    scope.set_tag("customer_cpf", user_info.get("cpf", ""))
+    scope.set_tag("us_region", "us-east-1")
+    scope.set_tag("customer_ssn", user_info.get("ssn", ""))
     scope.set_user(user_info)
     scope.set_context(
         "http_request_pii",
@@ -76,6 +78,8 @@ def _capture_and_build_response(
 
     captured_entry = get_last_event_for_scenario(scenario_slug) or {}
     saved_paths = captured_entry.get("saved_paths") or {}
+    raw_event = captured_entry.get("event")
+    sanitized_event = sanitize_sentry_event(raw_event) if isinstance(raw_event, dict) else None
 
     return JSONResponse(
         status_code=500,
@@ -88,14 +92,15 @@ def _capture_and_build_response(
             "sent_to_remote_sentry": bool(settings.sentry_dsn),
             "saved_fixture": saved_paths.get("canonical_fixture"),
             "timestamped_fixture": saved_paths.get("timestamped_fixture"),
-            "sentry_payload_preview": captured_entry.get("event"),
+            "sentry_payload_preview": raw_event,
+            "sanitized_payload_preview": sanitized_event,
         },
     )
 
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard() -> HTMLResponse:
-    """Render the interactive error & PII trigger dashboard."""
+    """Render the interactive error & US PII trigger dashboard."""
     return HTMLResponse(content=DASHBOARD_HTML)
 
 
@@ -154,12 +159,28 @@ async def get_fixture_content(filename: str) -> dict[str, Any]:
     return json.loads(target_path.read_text(encoding="utf-8"))
 
 
+@app.get("/api/fixtures/{filename}/sanitized")
+async def get_sanitized_fixture_content(filename: str) -> dict[str, Any]:
+    """Return the Package 2 sanitized JSON content of a generated Sentry fixture file."""
+    raw_event = await get_fixture_content(filename)
+    return sanitize_sentry_event(raw_event)
+
+
+@app.post("/api/sanitize")
+async def sanitize_arbitrary_sentry_event(event_payload: dict[str, Any]) -> dict[str, Any]:
+    """Run the Package 2 deterministic PII sanitizer on an arbitrary Sentry event JSON payload."""
+    return sanitize_sentry_event(event_payload)
+
+
 @app.post("/api/scenarios/discount-bug")
 async def trigger_discount_bug(
     request: Request,
     raise_unhandled: bool = Query(default=False),
 ) -> JSONResponse:
-    """Scenario 1: Trigger TypeError on NoneType discount with CPF, card, CVV, and email."""
+    """
+    Scenario 1: Trigger TypeError on NoneType discount with US SSN, ITIN, Driver's License,
+    Visa Card PAN, CVV, Expiry, DOB, US Phone, Street Address, ZIP+4, IPv4, MAC, and Device ID.
+    """
     scenario_slug = "discount_none_bug"
     order_payload = {
         "order_id": "ORD-2026-9981",
@@ -168,14 +189,24 @@ async def trigger_discount_bug(
         "customer": {
             "full_name": "Jane Marie Doe",
             "email": "jane.doe@enterprise.io",
-            "cpf": "123.456.789-00",
-            "phone": "+1-415-555-0198",
+            "ssn": "412-88-9012",
+            "itin": "912-70-1234",
+            "dob": "04/23/1988",
+            "phone": "+1 (415) 555-0198",
+            "driver_license": "D1234567",
+            "street_address": "742 Evergreen Terrace, Austin, TX 78701-1234",
+            "zip_code": "78701-1234",
         },
         "payment_card": {
             "holder": "JANE M DOE",
             "number": "4532-7788-9900-1234",
             "cvv": "842",
             "expiration": "09/29",
+        },
+        "device_metadata": {
+            "ip_address": "73.162.88.41",
+            "mac_address": "00:1B:44:11:3A:B7",
+            "device_id": "dev_ios_99887766-5544-3322-1100",
         },
     }
 
@@ -187,9 +218,13 @@ async def trigger_discount_bug(
             user_info={
                 "id": "usr_88412",
                 "username": "jane.doe",
+                "full_name": "Jane Marie Doe",
                 "email": "jane.doe@enterprise.io",
-                "ip_address": "187.45.122.91",
-                "cpf": "123.456.789-00",
+                "ip_address": "73.162.88.41",
+                "ssn": "412-88-9012",
+                "itin": "912-70-1234",
+                "driver_license": "D1234567",
+                "zip_code": "78701-1234",
             },
             request_payload=order_payload,
         )
@@ -206,7 +241,10 @@ async def trigger_zero_division(
     request: Request,
     raise_unhandled: bool = Query(default=False),
 ) -> JSONResponse:
-    """Scenario 2: Trigger ZeroDivisionError on installment calculation with SSN, CPF, and card."""
+    """
+    Scenario 2: Trigger ZeroDivisionError on installment calculation with US SSN, EIN,
+    US Passport, Mastercard PAN, ABA Routing Number, US Bank Account, IBAN, SWIFT/BIC, IPv6, and JWT.
+    """
     scenario_slug = "zero_division_installments"
     payment_payload = {
         "payment_id": "PAY-2026-4410",
@@ -216,17 +254,26 @@ async def trigger_zero_division(
         "payer": {
             "full_name": "Charles Edward Miller",
             "email": "charles.miller@payments.example.com",
-            "cpf": "987.654.321-11",
-            "ssn": "412-88-9012",
+            "phone": "+1 (212) 555-0147",
+            "ssn": "521-44-7789",
+            "ein": "12-3456789",
+            "us_passport": "A12345678",
         },
         "card": {
             "number": "5412-3344-5566-7890",
             "cvv": "319",
+            "expiration": "11/28",
+        },
+        "ach_bank_account": {
+            "aba_routing_number": "021000021",
+            "account_number": "889900112233",
+            "iban": "US64SVBKUS6S3300958879",
+            "swift_bic": "CHASUS33",
         },
         "auth_session": {
             "bearer_token": (
                 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
-                "eyJ1c2VyIjoiY2hhcmxlcy5taWxsZXIiLCJjcGYiOiI5ODcuNjU0LjMyMS0xMSJ9."
+                "eyJ1c2VyIjoiY2hhcmxlcy5taWxsZXIiLCJzc24iOiI1MjEtNDQtNzc4OSJ9."
                 "dummysignature998877"
             ),
         },
@@ -240,10 +287,12 @@ async def trigger_zero_division(
             user_info={
                 "id": "usr_33109",
                 "username": "charles.miller",
+                "full_name": "Charles Edward Miller",
                 "email": "charles.miller@payments.example.com",
-                "ip_address": "201.18.74.12",
-                "cpf": "987.654.321-11",
-                "ssn": "412-88-9012",
+                "ip_address": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+                "ssn": "521-44-7789",
+                "ein": "12-3456789",
+                "us_passport": "A12345678",
             },
             request_payload=payment_payload,
         )
@@ -260,20 +309,31 @@ async def trigger_type_mismatch(
     request: Request,
     raise_unhandled: bool = Query(default=False),
 ) -> JSONResponse:
-    """Scenario 3: Trigger TypeError (float + str) in recurring billing with plaintext password & tokens."""
+    """
+    Scenario 3: Trigger TypeError (float + str) in recurring billing with plaintext password,
+    API secret, AWS cloud key, Postgres DB connection string, session cookie, Amex PAN, SSN, and DOB.
+    """
     scenario_slug = "type_mismatch_billing"
     subscription_payload = {
         "subscription_id": "SUB-ENT-7721",
         "base_plan_price": 249.90,
         "gateway_fee_override": "14.90",
         "account": {
+            "full_name": "Anna Elizabeth Costa",
             "email": "anna.costa@fintech.io",
-            "cpf": "456.789.123-44",
-            "ssn": "521-44-7789",
+            "ssn": "319-55-8821",
+            "dob": "11/15/1991",
+            "street_address": "1600 Amphitheatre Parkway, Mountain View, CA 94043-1351",
+            "zip_code": "94043-1351",
         },
         "credentials": {
             "password": "SuperSecretPassword!2026#Prod",
             "api_secret_key": "api_secret_mock_99aabbccddeeff001122334455",
+            "aws_access_key_id": "AKIA_MOCK_IOSFODNN7EXAMPLE",
+            "database_url": (
+                "postgresql://billing_admin:ProdDbPass99!@db.us-east-1.internal.example.com:5432/billing_prod"
+            ),
+            "session_cookie": "sess_live_998877665544332211",
             "bearer_token": (
                 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
                 "eyJzdWIiOiJhbm5hLmNvc3RhIiwicm9sZSI6ImFkbWluIn0."
@@ -281,8 +341,10 @@ async def trigger_type_mismatch(
             ),
         },
         "billing_card": {
+            "holder": "ANNA E COSTA",
             "number": "3782-822463-10005",
             "cvv": "1042",
+            "expiration": "05/28",
         },
     }
 
@@ -294,9 +356,11 @@ async def trigger_type_mismatch(
             user_info={
                 "id": "usr_77210",
                 "username": "anna.costa",
+                "full_name": "Anna Elizabeth Costa",
                 "email": "anna.costa@fintech.io",
-                "ip_address": "177.92.11.40",
-                "cpf": "456.789.123-44",
+                "ip_address": "198.51.100.42",
+                "ssn": "319-55-8821",
+                "dob": "11/15/1991",
             },
             request_payload=subscription_payload,
         )
@@ -313,15 +377,20 @@ async def trigger_breadcrumb_flood(
     request: Request,
     raise_unhandled: bool = Query(default=False),
 ) -> JSONResponse:
-    """Scenario 4: Trigger multi-frame AttributeError after 35 noisy + PII breadcrumbs."""
+    """
+    Scenario 4: Trigger multi-frame AttributeError after 35 noisy polling breadcrumbs
+    plus ACH batch PII (SSN, ITIN, EIN, ABA Routing, Bank Account, Card PAN, US Phone, and JWT).
+    """
     scenario_slug = "breadcrumb_flood_settlement"
     batch_payload = {
-        "batch_id": "BATCH-SETTLE-20261117",
+        "batch_id": "BATCH-ACH-20261117",
         "customer_context": {
             "full_name": "Robert Alexander Vance",
             "email": "robert.vance@corporate.example.com",
-            "cpf": "321.654.987-99",
+            "phone": "+1 (312) 555-0192",
             "ssn": "689-12-3341",
+            "itin": "945-78-5512",
+            "ein": "98-7654321",
             "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt",
         },
         "transactions": [
@@ -329,6 +398,8 @@ async def trigger_breadcrumb_flood(
                 "tx_id": "TX-990011",
                 "amount": 5840.00,
                 "card_number": "4111-2222-3333-4444",
+                "aba_routing_number": "121000358",
+                "bank_account_number": "445566778899",
                 "settlement_code": None,
             }
         ],
@@ -342,9 +413,12 @@ async def trigger_breadcrumb_flood(
             user_info={
                 "id": "usr_90123",
                 "username": "robert.vance",
+                "full_name": "Robert Alexander Vance",
                 "email": "robert.vance@corporate.example.com",
-                "ip_address": "189.10.22.105",
-                "cpf": "321.654.987-99",
+                "ip_address": "203.0.113.105",
+                "ssn": "689-12-3341",
+                "itin": "945-78-5512",
+                "ein": "98-7654321",
             },
             request_payload=batch_payload,
         )
