@@ -46,7 +46,7 @@ The Dummy App (`src/dummy_app`) can run in two modes:
 ### 1. Start the Dummy App Server
 ```bash
 cd /home/vresende/Documents/vitoresende-dev/poc-auto-remediation
-poetry run uvicorn dummy_app.main:app --reload --port 8000
+poetry run uvicorn dummy_app.main:app --reload --reload-dir src --port 8000
 ```
 
 ### 2. Trigger Errors via the Interactive Web Dashboard
@@ -87,7 +87,7 @@ You can either:
 - **Option B (Via Environment Variable on Startup):**
   ```bash
   SENTRY_DSN="https://<public_key>@o<org_id>.ingest.sentry.io/<project_id>" \
-    poetry run uvicorn dummy_app.main:app --reload --port 8000
+    poetry run uvicorn dummy_app.main:app --reload --reload-dir src --port 8000
   ```
 
 ### 3. Enable Unscrubbed PII in Sentry Project Settings (For Sandbox Testing)

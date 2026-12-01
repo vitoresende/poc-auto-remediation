@@ -54,14 +54,21 @@ poc-auto-remediation/
 │   │       ├── checkout_service.py # Scenarios 1 (NoneType Subscript) & 2 (ZeroDivisionError)
 │   │       └── auth_billing_service.py # Scenarios 3 (TypeError float+str) & 4 (Call Stack + 35 Breadcrumbs)
 │   └── remediation_agent/
-│       └── sanitizer/              # Package 2: Deterministic US PII Sanitizer (Zero-LLM)
-│           ├── README.md           # Sanitizer Architecture, Algorithms & Customization Guide
-│           ├── sensitive_fields_config.json # Declarative US PII fields & regex configuration
+│       ├── sanitizer/              # Package 2: Deterministic US PII Sanitizer (Zero-LLM)
+│       │   ├── README.md           # Sanitizer Architecture, Algorithms & Customization Guide
+│       │   ├── sensitive_fields_config.json # Declarative US PII fields & regex configuration
+│       │   ├── __init__.py
+│       │   └── pii_sanitizer.py    # sanitize_sentry_event(), sanitize_payload(), sanitize_text()
+│       └── github/                 # Package 3: GitHub Delivery & Context Retrieval Engine
+│           ├── README.md           # GitHub Client Architecture & Usage Guide
 │           ├── __init__.py
-│           └── pii_sanitizer.py    # sanitize_sentry_event(), sanitize_payload(), sanitize_text()
+│           ├── models.py           # Config, snapshots, context windows & PR request/result models
+│           ├── validator.py        # Fail-fast local Python AST & JSON syntax validation
+│           └── client.py           # GitHub REST API v3 client (read context, branch, commit, PR)
 ├── tests/
 │   ├── test_dummy_app.py           # Automated test suite for Dummy App & fixture generation
-│   └── test_pii_sanitizer.py       # Package 2.3 Redaction Suite (asserts 0% PII survival)
+│   ├── test_pii_sanitizer.py       # Package 2.3 Redaction Suite (asserts 0% PII survival)
+│   └── test_github_client.py       # Package 3.2 GitHub Client & AST Validator tests (mocked API)
 └── pyproject.toml                  # Poetry configuration, dependencies & tool settings
 ```
 
@@ -78,7 +85,7 @@ poetry install
 ### 3.2. Start the Dummy App & Sanitizer Inspector
 Configure your `SENTRY_DSN` in `.env` (copied from `.env.copy`), then run:
 ```bash
-poetry run uvicorn dummy_app.main:app --reload --port 8000
+poetry run uvicorn dummy_app.main:app --reload --reload-dir src --port 8000
 ```
 
 Open **`http://localhost:8000`** in your browser:
@@ -115,5 +122,6 @@ poetry run pytest -v
 ## 5. Detailed Documentation
 
 - **[Sanitizer Architecture, Algorithms & Customization Guide](src/remediation_agent/sanitizer/README.md)**: Deep dive into the Package 2 deterministic PII scrubber and how to edit [`sensitive_fields_config.json`](src/remediation_agent/sanitizer/sensitive_fields_config.json).
+- **[GitHub Delivery & Context Retrieval Engine Guide](src/remediation_agent/github/README.md)**: Package 3 documentation for reading bounded code windows, AST validation, and opening traceable PRs.
 - **[Architecture & Work Breakdown Structure (WBS)](docs/ARCHITECTURE_AND_WBS.md)**: Full specification of all components and the 5 work packages adapted for **Sentry -> GitHub**.
 - **[Step-by-Step Setup & Operational Runbook](docs/SETUP_AND_RUNBOOK.md)**: Complete instructions on how to configure GitHub, Sentry Sandbox, Local Webhook Tunnels, and execute every stage of the PoC.
