@@ -59,16 +59,25 @@ poc-auto-remediation/
 │       │   ├── sensitive_fields_config.json # Declarative US PII fields & regex configuration
 │       │   ├── __init__.py
 │       │   └── pii_sanitizer.py    # sanitize_sentry_event(), sanitize_payload(), sanitize_text()
-│       └── github/                 # Package 3: GitHub Delivery & Context Retrieval Engine
-│           ├── README.md           # GitHub Client Architecture & Usage Guide
+│       ├── github/                 # Package 3: GitHub Delivery & Context Retrieval Engine
+│       │   ├── README.md           # GitHub Client Architecture & Usage Guide
+│       │   ├── __init__.py
+│       │   ├── models.py           # Config, snapshots, context windows & PR request/result models
+│       │   ├── validator.py        # Fail-fast local Python AST & JSON syntax validation
+│       │   └── client.py           # GitHub REST API v3 client (read context, branch, commit, PR)
+│       └── agent/                  # Package 4: Gemini Resolution Agent & Context Retrieval
+│           ├── README.md           # Agent Architecture, Structured Output & Evaluation Guide
 │           ├── __init__.py
-│           ├── models.py           # Config, snapshots, context windows & PR request/result models
-│           ├── validator.py        # Fail-fast local Python AST & JSON syntax validation
-│           └── client.py           # GitHub REST API v3 client (read context, branch, commit, PR)
+│           ├── models.py           # AgentConfig & Pydantic schemas (RemediationPlan, CodePatch)
+│           ├── context_retriever.py # Stack frame path resolution & bounded 50-100 line windows
+│           ├── prompt_builder.py   # Token-efficient RCA/Patch prompt from sanitized events
+│           ├── patch_applier.py    # Deterministic search-and-replace applier + AST gate
+│           └── resolver.py         # GeminiRemediationAgent (google-genai SDK)
 ├── tests/
 │   ├── test_dummy_app.py           # Automated test suite for Dummy App & fixture generation
 │   ├── test_pii_sanitizer.py       # Package 2.3 Redaction Suite (asserts 0% PII survival)
-│   └── test_github_client.py       # Package 3.2 GitHub Client & AST Validator tests (mocked API)
+│   ├── test_github_client.py       # Package 3.2 GitHub Client & AST Validator tests (mocked API)
+│   └── test_remediation_agent.py   # Package 4.3 Context Retrieval, PII Guardrail & Gemini Agent tests
 └── pyproject.toml                  # Poetry configuration, dependencies & tool settings
 ```
 
@@ -123,5 +132,6 @@ poetry run pytest -v
 
 - **[Sanitizer Architecture, Algorithms & Customization Guide](src/remediation_agent/sanitizer/README.md)**: Deep dive into the Package 2 deterministic PII scrubber and how to edit [`sensitive_fields_config.json`](src/remediation_agent/sanitizer/sensitive_fields_config.json).
 - **[GitHub Delivery & Context Retrieval Engine Guide](src/remediation_agent/github/README.md)**: Package 3 documentation for reading bounded code windows, AST validation, and opening traceable PRs.
+- **[Gemini Auto-Remediation Agent Guide](src/remediation_agent/agent/README.md)**: Package 4 documentation covering structured output schemas, context retrieval, and running dry-run evaluations.
 - **[Architecture & Work Breakdown Structure (WBS)](docs/ARCHITECTURE_AND_WBS.md)**: Full specification of all components and the 5 work packages adapted for **Sentry -> GitHub**.
 - **[Step-by-Step Setup & Operational Runbook](docs/SETUP_AND_RUNBOOK.md)**: Complete instructions on how to configure GitHub, Sentry Sandbox, Local Webhook Tunnels, and execute every stage of the PoC.
