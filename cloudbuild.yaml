@@ -33,8 +33,9 @@ steps:
       - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}"
 
   # 3. Deploy to Cloud Run mounting the single Cloud Secret at /secrets/.env
-  #    `--no-cpu-throttling` keeps CPU allocated so FastAPI BackgroundTasks finish
-  #    Gemini analysis & GitHub PR creation after returning HTTP 202 to Sentry.
+  #    `--cpu-throttling` enables request-based Always Free Tier billing (scale-to-zero,
+  #    zero idle cost). Configure Sentry webhook URL with `?sync=true` so Gemini + GitHub
+  #    execute inside the active request lifecycle.
   - id: "deploy-cloud-run"
     name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
     entrypoint: "gcloud"
@@ -49,7 +50,7 @@ steps:
       - "--service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com"
       - "--set-secrets=/secrets/.env=${_SECRET_NAME}:latest"
       - "--set-env-vars=DOTENV_PATH=/secrets/.env"
-      - "--no-cpu-throttling"
+      - "--cpu-throttling"
       - "--memory=${_MEMORY}"
       - "--cpu=${_CPU}"
       - "--min-instances=${_MIN_INSTANCES}"

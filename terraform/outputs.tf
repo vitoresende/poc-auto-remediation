@@ -34,6 +34,6 @@ output "next_steps" {
     upload_secret = "gcloud secrets versions add ${var.secret_name} --project=${var.project_id} --data-file=.env"
     deploy_all    = "gcloud builds submit --project=${var.project_id} --region=${var.region} --service-account=projects/${var.project_id}/serviceAccounts/${google_service_account.builder.email} --config=cloudbuild.yaml ."
     dashboard_url = "https://${var.project_id}.web.app/"
-    webhook_url   = "https://${var.project_id}.web.app/api/webhooks/sentry"
+    webhook_url   = "https://${var.project_id}.web.app/api/webhooks/sentry?sync=true"
   }
 }

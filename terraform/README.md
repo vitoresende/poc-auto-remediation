@@ -65,7 +65,7 @@ Verify the live deployment:
 
 ### 6. Point Sentry Webhook to Your Fixed Firebase URL
 In Sentry (**Settings -> Developer Settings -> Custom Integrations -> Internal Integration**):
-- **Webhook URL:** `https://<your-firebase-project-id>.web.app/api/webhooks/sentry`
+- **Webhook URL:** `https://<your-firebase-project-id>.web.app/api/webhooks/sentry?sync=true`
 - **Webhooks:** Check **`error`** (`error.created`).
 
 ### 7. (Optional) Enable Automatic Cloud Build Deploys on `git push main`

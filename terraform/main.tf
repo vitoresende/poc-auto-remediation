@@ -32,11 +32,20 @@ resource "google_artifact_registry_repository" "docker_repo" {
   format        = "DOCKER"
 
   cleanup_policies {
-    id     = "keep-recent-images"
+    id     = "delete-older-images"
+    action = "DELETE"
+
+    condition {
+      older_than = "86400s"
+    }
+  }
+
+  cleanup_policies {
+    id     = "keep-latest-image"
     action = "KEEP"
 
     most_recent_versions {
-      keep_count = 5
+      keep_count = 1
     }
   }
 
