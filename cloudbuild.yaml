@@ -1,0 +1,77 @@
+# Cloud Build pipeline: Build Docker image -> Push to Artifact Registry -> Deploy to Cloud Run
+# Works for both GitHub Push Triggers and manual `gcloud builds submit --config cloudbuild.yaml .`
+
+substitutions:
+  _REGION: "us-central1"
+  _SERVICE_NAME: "poc-auto-remediation"
+  _AR_REPO: "poc-auto-remediation"
+  _SECRET_NAME: "poc-auto-remediation-env"
+  _RUNTIME_SA: "poc-auto-remediation-runtime"
+  _MEMORY: "512Mi"
+  _CPU: "1"
+  _MIN_INSTANCES: "0"
+  _MAX_INSTANCES: "3"
+
+steps:
+  # 1. Build container image tagged with immutable BUILD_ID and latest
+  - id: "build-image"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${BUILD_ID}"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:latest"
+      - "."
+
+  # 2. Push image tags to Artifact Registry
+  - id: "push-image"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}"
+
+  # 3. Deploy to Cloud Run mounting the single Cloud Secret at /secrets/.env
+  #    `--no-cpu-throttling` keeps CPU allocated so FastAPI BackgroundTasks finish
+  #    Gemini analysis & GitHub PR creation after returning HTTP 202 to Sentry.
+  - id: "deploy-cloud-run"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE_NAME}"
+      - "--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${BUILD_ID}"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--allow-unauthenticated"
+      - "--service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com"
+      - "--set-secrets=/secrets/.env=${_SECRET_NAME}:latest"
+      - "--set-env-vars=DOTENV_PATH=/secrets/.env"
+      - "--no-cpu-throttling"
+      - "--memory=${_MEMORY}"
+      - "--cpu=${_CPU}"
+      - "--min-instances=${_MIN_INSTANCES}"
+      - "--max-instances=${_MAX_INSTANCES}"
+      - "--timeout=300"
+
+  # 4. Deploy Firebase Hosting rewrite (`https://<project-id>.web.app/**` -> Cloud Run)
+  - id: "deploy-firebase-hosting"
+    name: "node:20-slim"
+    entrypoint: "npx"
+    args:
+      - "-y"
+      - "firebase-tools@latest"
+      - "deploy"
+      - "--only"
+      - "hosting"
+      - "--project=${PROJECT_ID}"
+      - "--non-interactive"
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${BUILD_ID}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

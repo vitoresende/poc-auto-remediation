@@ -2,12 +2,12 @@ from dataclasses import dataclass, field
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+from remediation_agent.env_loader import load_runtime_env
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEFAULT_FIXTURES_DIR = BASE_DIR / "fixtures"
 
-load_dotenv(BASE_DIR / ".env")
+load_runtime_env()
 
 
 @dataclass

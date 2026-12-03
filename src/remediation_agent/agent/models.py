@@ -2,16 +2,14 @@
 
 from dataclasses import dataclass, field
 import os
-from pathlib import Path
 from typing import Literal
 
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
+from remediation_agent.env_loader import load_runtime_env
 from remediation_agent.github.models import FileChange
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-load_dotenv(BASE_DIR / ".env")
+load_runtime_env()
 
 DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview"
 

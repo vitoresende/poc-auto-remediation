@@ -1,0 +1,18 @@
+# Copy this file to `terraform.tfvars` (git-ignored) and set your Firebase / GCP Project ID.
+
+project_id   = "your-firebase-project-id"
+region       = "us-central1"
+service_name = "poc-auto-remediation"
+secret_name  = "poc-auto-remediation-env"
+
+# GitHub repository details (used when `enable_cloudbuild_trigger = true`)
+github_owner        = "vitoresende"
+github_repo         = "poc-auto-remediation"
+github_branch_regex = "^main$"
+
+# Step 1: Apply with `false` first to provision APIs, Secret Manager, Artifact Registry & IAM.
+# Step 2: Connect your GitHub repo in GCP Cloud Build Console, then flip to `true` and re-apply.
+enable_cloudbuild_trigger = false
+
+# Optional: If using Cloud Build 2nd-gen GitHub connection, paste the repository resource path:
+# cloudbuild_v2_repository = "projects/your-firebase-project-id/locations/us-central1/connections/github/repositories/vitoresende-poc-auto-remediation"

@@ -1,0 +1,20 @@
+# Local virtualenvs, caches, and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.copy
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Version control, CI, docs, tests, and Terraform IaC
+.git/
+.github/
+docs/
+tests/
+terraform/
+fixtures/captured/*.json
+*.tfstate
+*.tfstate.*

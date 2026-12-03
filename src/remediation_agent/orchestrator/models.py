@@ -3,16 +3,14 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import os
-from pathlib import Path
 from typing import Literal
 
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from remediation_agent.agent.models import TokenUsage
+from remediation_agent.env_loader import load_runtime_env
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
-load_dotenv(BASE_DIR / ".env")
+load_runtime_env()
 
 # Reference pricing estimate (USD per 1M tokens) for Gemini Flash tier metrics reporting
 DEFAULT_INPUT_COST_PER_1M_USD = 0.15

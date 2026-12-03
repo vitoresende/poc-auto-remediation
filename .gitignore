@@ -26,3 +26,12 @@ fixtures/captured/*.json
 # IDE
 .vscode/
 .idea/
+
+# Terraform local state, provider caches, and secret tfvars
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform/terraform.tfvars
+

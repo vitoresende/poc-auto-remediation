@@ -38,6 +38,19 @@ poc-auto-remediation/
 ├── docs/
 │   ├── ARCHITECTURE_AND_WBS.md     # Full Architecture Specification & 5-Package WBS
 │   └── SETUP_AND_RUNBOOK.md        # Step-by-step Setup, Configuration & Execution Guide
+├── terraform/                      # GCP & Firebase IaC (APIs, Artifact Registry, Cloud Secret, IAM, Cloud Build)
+│   ├── README.md                   # Complete Terraform + Cloud Build + Firebase Deploy Guide
+│   ├── versions.tf                 # Terraform & Google provider versions
+│   ├── variables.tf                # Configurable project_id, region, service & trigger flags
+│   ├── main.tf                     # Required APIs, Artifact Registry repo & single Cloud Secret
+│   ├── iam.tf                      # Least-privilege Cloud Run Runtime & Cloud Build Builder SAs
+│   ├── cloudbuild.tf               # Optional GitHub -> Cloud Build push trigger
+│   ├── outputs.tf                  # Outputs & ready-to-run deploy commands
+│   └── terraform.tfvars.example    # Template variables file
+├── Dockerfile                      # Non-root Python 3.12 + Poetry Cloud Run container
+├── cloudbuild.yaml                 # Build -> Artifact Registry Push -> Cloud Run Deploy (/secrets/.env)
+├── firebase.json                   # Firebase Hosting rewrite (`**` -> Cloud Run)
+├── .firebaserc                     # Firebase project binding
 ├── fixtures/                       # Real Sentry JSON event payloads with US PII (Package 1.3)
 │   ├── sentry_discount_none_bug.json
 │   ├── sentry_zero_division_installments.json
@@ -143,5 +156,6 @@ poetry run pytest -v
 - **[GitHub Delivery & Context Retrieval Engine Guide](src/remediation_agent/github/README.md)**: Package 3 documentation for reading bounded code windows, AST validation, and opening traceable PRs.
 - **[Gemini Auto-Remediation Agent Guide](src/remediation_agent/agent/README.md)**: Package 4 documentation covering structured output schemas, context retrieval, and running dry-run evaluations.
 - **[End-to-End Orchestrator & Webhook Guide](src/remediation_agent/orchestrator/README.md)**: Package 5 documentation for Sentry HMAC webhooks, single-tunnel local execution, CLI dry runs, and PoC metrics.
+- **[Terraform, Cloud Build & Firebase Deploy Guide](terraform/README.md)**: Infrastructure-as-Code provisioning for GCP APIs, Artifact Registry, single Cloud Secret (`/secrets/.env`), IAM, Cloud Run, and Firebase Hosting.
 - **[Architecture & Work Breakdown Structure (WBS)](docs/ARCHITECTURE_AND_WBS.md)**: Full specification of all components and the 5 work packages adapted for **Sentry -> GitHub**.
 - **[Step-by-Step Setup & Operational Runbook](docs/SETUP_AND_RUNBOOK.md)**: Complete instructions on how to configure GitHub, Sentry Sandbox, Local Webhook Tunnels, and execute every stage of the PoC.
