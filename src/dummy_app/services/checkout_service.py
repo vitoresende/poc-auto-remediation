@@ -17,6 +17,10 @@ def apply_promotional_discount(order_payload: dict[str, Any]) -> dict[str, Any]:
     payment_card = order_payload.get("payment_card", {})
     device_meta = order_payload.get("device_metadata", {})
 
+    # Ensure discount is a dictionary to avoid TypeError when accessing keys
+    if order_payload.get("discount") is None:
+        order_payload["discount"] = {"percentage": 0}
+
     customer_name = customer.get("full_name", "Unknown Customer")
     customer_email = customer.get("email", "unknown@example.com")
     customer_ssn = customer.get("ssn", "000-00-0000")
