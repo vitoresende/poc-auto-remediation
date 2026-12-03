@@ -17,7 +17,7 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/main.py",
               "function": "trigger_breadcrumb_flood",
               "module": "dummy_app.main",
-              "lineno": 426,
+              "lineno": 432,
               "pre_context": [
                 "                \"ein\": \"98-7654321\",",
                 "            },",
@@ -113,7 +113,7 @@
                     }
                   ]
                 },
-                "scope": "<Scope id=0x7d39ef3e4240 name=None type=ScopeType.CURRENT>",
+                "scope": "<Scope id=0x76bfa592bd40 name=None type=ScopeType.CURRENT>",
                 "exc": "AttributeError(\"'NoneType' object has no attribute 'strip'\")"
               },
               "in_app": true
@@ -291,8 +291,8 @@
       }
     ]
   },
-  "event_id": "c6cd09aa4bf2468694dd9ff045eab80c",
-  "timestamp": "2026-12-01T23:03:28.326301Z",
+  "event_id": "ac369f6068924f65898e2dd554d52359",
+  "timestamp": "2026-12-02T14:45:15.976983Z",
   "contexts": {
     "http_request_pii": {
       "url": "http://testserver/api/scenarios/breadcrumb-flood?user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
@@ -310,8 +310,8 @@
         "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
         "x-device-mac": "00:1B:44:11:3A:B7",
         "x-forwarded-for": "73.162.88.41",
-        "sentry-trace": "7153f411ffb04261ad0a7c36ba7d7d78-b2f485e2e6efea4b",
-        "baggage": "sentry-trace_id=7153f411ffb04261ad0a7c36ba7d7d78,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+        "sentry-trace": "1bdf84c5bc154d1db5169d873d2a85d0-815409a7c0eaa06a",
+        "baggage": "sentry-trace_id=1bdf84c5bc154d1db5169d873d2a85d0,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
       },
       "query_params": {
         "user_email": "jane.doe@enterprise.io",
@@ -341,15 +341,15 @@
       }
     },
     "trace": {
-      "trace_id": "7153f411ffb04261ad0a7c36ba7d7d78",
-      "span_id": "8b489f27c713ff21",
-      "parent_span_id": "b2f485e2e6efea4b",
+      "trace_id": "1bdf84c5bc154d1db5169d873d2a85d0",
+      "span_id": "928c0906844b4fbc",
+      "parent_span_id": "815409a7c0eaa06a",
       "dynamic_sampling_context": {
-        "trace_id": "7153f411ffb04261ad0a7c36ba7d7d78",
+        "trace_id": "1bdf84c5bc154d1db5169d873d2a85d0",
         "environment": "sandbox",
         "release": "dummy-app@0.1.0",
         "public_key": "00000000000000000000000000000000",
-        "sample_rand": "0.917057"
+        "sample_rand": "0.575414"
       }
     },
     "runtime": {
@@ -389,7 +389,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325104Z",
+        "timestamp": "2026-12-02T14:45:15.975613Z",
         "type": "default"
       },
       {
@@ -401,7 +401,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325109Z",
+        "timestamp": "2026-12-02T14:45:15.975619Z",
         "type": "default"
       },
       {
@@ -413,7 +413,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325114Z",
+        "timestamp": "2026-12-02T14:45:15.975622Z",
         "type": "default"
       },
       {
@@ -425,7 +425,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325116Z",
+        "timestamp": "2026-12-02T14:45:15.975625Z",
         "type": "default"
       },
       {
@@ -437,7 +437,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325119Z",
+        "timestamp": "2026-12-02T14:45:15.975628Z",
         "type": "default"
       },
       {
@@ -449,7 +449,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325122Z",
+        "timestamp": "2026-12-02T14:45:15.975631Z",
         "type": "default"
       },
       {
@@ -461,7 +461,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325124Z",
+        "timestamp": "2026-12-02T14:45:15.975634Z",
         "type": "default"
       },
       {
@@ -473,7 +473,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325127Z",
+        "timestamp": "2026-12-02T14:45:15.975637Z",
         "type": "default"
       },
       {
@@ -485,7 +485,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325130Z",
+        "timestamp": "2026-12-02T14:45:15.975640Z",
         "type": "default"
       },
       {
@@ -497,7 +497,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325133Z",
+        "timestamp": "2026-12-02T14:45:15.975643Z",
         "type": "default"
       },
       {
@@ -509,7 +509,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325135Z",
+        "timestamp": "2026-12-02T14:45:15.975646Z",
         "type": "default"
       },
       {
@@ -521,7 +521,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325138Z",
+        "timestamp": "2026-12-02T14:45:15.975649Z",
         "type": "default"
       },
       {
@@ -533,7 +533,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325141Z",
+        "timestamp": "2026-12-02T14:45:15.975652Z",
         "type": "default"
       },
       {
@@ -545,7 +545,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325147Z",
+        "timestamp": "2026-12-02T14:45:15.975655Z",
         "type": "default"
       },
       {
@@ -557,7 +557,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325150Z",
+        "timestamp": "2026-12-02T14:45:15.975659Z",
         "type": "default"
       },
       {
@@ -569,7 +569,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325153Z",
+        "timestamp": "2026-12-02T14:45:15.975662Z",
         "type": "default"
       },
       {
@@ -581,7 +581,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325155Z",
+        "timestamp": "2026-12-02T14:45:15.975665Z",
         "type": "default"
       },
       {
@@ -593,7 +593,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325158Z",
+        "timestamp": "2026-12-02T14:45:15.975668Z",
         "type": "default"
       },
       {
@@ -605,7 +605,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325161Z",
+        "timestamp": "2026-12-02T14:45:15.975671Z",
         "type": "default"
       },
       {
@@ -617,7 +617,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325164Z",
+        "timestamp": "2026-12-02T14:45:15.975674Z",
         "type": "default"
       },
       {
@@ -629,7 +629,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325166Z",
+        "timestamp": "2026-12-02T14:45:15.975677Z",
         "type": "default"
       },
       {
@@ -641,7 +641,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325169Z",
+        "timestamp": "2026-12-02T14:45:15.975680Z",
         "type": "default"
       },
       {
@@ -653,7 +653,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325172Z",
+        "timestamp": "2026-12-02T14:45:15.975683Z",
         "type": "default"
       },
       {
@@ -665,7 +665,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325174Z",
+        "timestamp": "2026-12-02T14:45:15.975686Z",
         "type": "default"
       },
       {
@@ -677,7 +677,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325177Z",
+        "timestamp": "2026-12-02T14:45:15.975689Z",
         "type": "default"
       },
       {
@@ -689,7 +689,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325180Z",
+        "timestamp": "2026-12-02T14:45:15.975692Z",
         "type": "default"
       },
       {
@@ -701,7 +701,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325182Z",
+        "timestamp": "2026-12-02T14:45:15.975695Z",
         "type": "default"
       },
       {
@@ -713,7 +713,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325185Z",
+        "timestamp": "2026-12-02T14:45:15.975698Z",
         "type": "default"
       },
       {
@@ -725,7 +725,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325188Z",
+        "timestamp": "2026-12-02T14:45:15.975701Z",
         "type": "default"
       },
       {
@@ -737,7 +737,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325192Z",
+        "timestamp": "2026-12-02T14:45:15.975705Z",
         "type": "default"
       },
       {
@@ -749,7 +749,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325195Z",
+        "timestamp": "2026-12-02T14:45:15.975708Z",
         "type": "default"
       },
       {
@@ -761,7 +761,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325197Z",
+        "timestamp": "2026-12-02T14:45:15.975711Z",
         "type": "default"
       },
       {
@@ -773,7 +773,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325200Z",
+        "timestamp": "2026-12-02T14:45:15.975714Z",
         "type": "default"
       },
       {
@@ -785,7 +785,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325203Z",
+        "timestamp": "2026-12-02T14:45:15.975718Z",
         "type": "default"
       },
       {
@@ -797,7 +797,7 @@
           "batch_id": "BATCH-ACH-20261117",
           "status": "WAITING_LOCK"
         },
-        "timestamp": "2026-12-01T23:03:28.325206Z",
+        "timestamp": "2026-12-02T14:45:15.975721Z",
         "type": "default"
       },
       {
@@ -813,7 +813,7 @@
           "ein": "98-7654321",
           "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt"
         },
-        "timestamp": "2026-12-01T23:03:28.325209Z",
+        "timestamp": "2026-12-02T14:45:15.975725Z",
         "type": "default"
       },
       {
@@ -829,7 +829,7 @@
           "bank_account_number": "445566778899",
           "bearer_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.robert.secret.jwt"
         },
-        "timestamp": "2026-12-01T23:03:28.325213Z",
+        "timestamp": "2026-12-02T14:45:15.975730Z",
         "type": "default"
       }
     ]
@@ -898,8 +898,8 @@
       "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
       "x-device-mac": "00:1B:44:11:3A:B7",
       "x-forwarded-for": "73.162.88.41",
-      "sentry-trace": "7153f411ffb04261ad0a7c36ba7d7d78-b2f485e2e6efea4b",
-      "baggage": "sentry-trace_id=7153f411ffb04261ad0a7c36ba7d7d78,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+      "sentry-trace": "1bdf84c5bc154d1db5169d873d2a85d0-815409a7c0eaa06a",
+      "baggage": "sentry-trace_id=1bdf84c5bc154d1db5169d873d2a85d0,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
     },
     "query_string": "user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
     "url": "http://testserver/api/scenarios/breadcrumb-flood",

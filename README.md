@@ -65,19 +65,28 @@ poc-auto-remediation/
 │       │   ├── models.py           # Config, snapshots, context windows & PR request/result models
 │       │   ├── validator.py        # Fail-fast local Python AST & JSON syntax validation
 │       │   └── client.py           # GitHub REST API v3 client (read context, branch, commit, PR)
-│       └── agent/                  # Package 4: Gemini Resolution Agent & Context Retrieval
-│           ├── README.md           # Agent Architecture, Structured Output & Evaluation Guide
+│       ├── agent/                  # Package 4: Gemini Resolution Agent & Context Retrieval
+│       │   ├── README.md           # Agent Architecture, Structured Output & Evaluation Guide
+│       │   ├── __init__.py
+│       │   ├── models.py           # AgentConfig & Pydantic schemas (RemediationPlan, CodePatch)
+│       │   ├── context_retriever.py # Stack frame path resolution & bounded 50-100 line windows
+│       │   ├── prompt_builder.py   # Token-efficient RCA/Patch prompt from sanitized events
+│       │   ├── patch_applier.py    # Deterministic search-and-replace applier + AST gate
+│       │   └── resolver.py         # GeminiRemediationAgent (google-genai SDK)
+│       └── orchestrator/           # Package 5: End-to-End Webhook Service, CLI Dry Run & Metrics
+│           ├── README.md           # Orchestrator, Webhook Setup & Metrics Guide
 │           ├── __init__.py
-│           ├── models.py           # AgentConfig & Pydantic schemas (RemediationPlan, CodePatch)
-│           ├── context_retriever.py # Stack frame path resolution & bounded 50-100 line windows
-│           ├── prompt_builder.py   # Token-efficient RCA/Patch prompt from sanitized events
-│           ├── patch_applier.py    # Deterministic search-and-replace applier + AST gate
-│           └── resolver.py         # GeminiRemediationAgent (google-genai SDK)
+│           ├── models.py           # OrchestratorConfig, RunRecord & MetricsSummary
+│           ├── webhook_parser.py   # HMAC-SHA256 signature verification & Sentry envelope parser
+│           ├── pipeline.py         # Thread-safe E2E orchestrator with deduplication & telemetry
+│           ├── server.py           # FastAPI `/api/webhooks/sentry` & `/api/remediation/*` routes
+│           └── dry_run.py          # Integrated CLI evaluation & Markdown report generator
 ├── tests/
 │   ├── test_dummy_app.py           # Automated test suite for Dummy App & fixture generation
 │   ├── test_pii_sanitizer.py       # Package 2.3 Redaction Suite (asserts 0% PII survival)
 │   ├── test_github_client.py       # Package 3.2 GitHub Client & AST Validator tests (mocked API)
-│   └── test_remediation_agent.py   # Package 4.3 Context Retrieval, PII Guardrail & Gemini Agent tests
+│   ├── test_remediation_agent.py   # Package 4.3 Context Retrieval, PII Guardrail & Gemini Agent tests
+│   └── test_orchestrator.py        # Package 5 E2E Webhook, HMAC, Deduplication & Metrics tests
 └── pyproject.toml                  # Poetry configuration, dependencies & tool settings
 ```
 
@@ -133,5 +142,6 @@ poetry run pytest -v
 - **[Sanitizer Architecture, Algorithms & Customization Guide](src/remediation_agent/sanitizer/README.md)**: Deep dive into the Package 2 deterministic PII scrubber and how to edit [`sensitive_fields_config.json`](src/remediation_agent/sanitizer/sensitive_fields_config.json).
 - **[GitHub Delivery & Context Retrieval Engine Guide](src/remediation_agent/github/README.md)**: Package 3 documentation for reading bounded code windows, AST validation, and opening traceable PRs.
 - **[Gemini Auto-Remediation Agent Guide](src/remediation_agent/agent/README.md)**: Package 4 documentation covering structured output schemas, context retrieval, and running dry-run evaluations.
+- **[End-to-End Orchestrator & Webhook Guide](src/remediation_agent/orchestrator/README.md)**: Package 5 documentation for Sentry HMAC webhooks, single-tunnel local execution, CLI dry runs, and PoC metrics.
 - **[Architecture & Work Breakdown Structure (WBS)](docs/ARCHITECTURE_AND_WBS.md)**: Full specification of all components and the 5 work packages adapted for **Sentry -> GitHub**.
 - **[Step-by-Step Setup & Operational Runbook](docs/SETUP_AND_RUNBOOK.md)**: Complete instructions on how to configure GitHub, Sentry Sandbox, Local Webhook Tunnels, and execute every stage of the PoC.

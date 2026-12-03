@@ -137,3 +137,41 @@ For the **GitHub Delivery Engine** to read code context, create `fix/sentry-issu
    export GITHUB_TOKEN="github_pat_..."
    export GITHUB_REPOSITORY="vitoresende/poc-auto-remediation"
    ```
+
+---
+
+## Stage 5: Running End-to-End Auto-Remediation & Metrics (Package 4 & Package 5)
+
+### 1. Configure Gemini in `.env`
+Add your Google AI Studio API key to `.env` (copied from `.env.copy`):
+```dotenv
+GEMINI_API_KEY="AIza..."
+GEMINI_MODEL="gemini-3-flash-preview"
+```
+
+### 2. Run the Integrated Dry Run CLI (All 4 Fixtures — No GitHub Changes)
+```bash
+cd /home/vresende/Documents/vitoresende-dev/poc-auto-remediation
+poetry run python -m remediation_agent.orchestrator.dry_run --all
+```
+This runs the full pipeline (`Sanitizer -> GitHub Context -> Gemini -> AST Check -> PR Preview`) across all 4 fixtures and prints a Markdown report with stage latencies, PII mask counts, token consumption, and estimated cost.
+
+### 3. Open a Real Pull Request from a Fixture (`--live`)
+```bash
+poetry run python -m remediation_agent.orchestrator.dry_run \
+  --fixture fixtures/sentry_discount_none_bug.json \
+  --live \
+  --issue-id SENTRY-LIVE-001
+```
+
+### 4. Live Sentry Webhook -> Automatic GitHub PR (Single Tunnel)
+Because `/api/webhooks/sentry` is mounted directly on the Dummy App server:
+1. Start the server:
+   ```bash
+   poetry run uvicorn dummy_app.main:app --reload --reload-dir src --port 8000
+   ```
+2. Open a free tunnel in a second terminal (`ssh -R 80:localhost:8000 nokey@localhost.run` or `cloudflared tunnel --url http://localhost:8000`).
+3. Configure your Sentry Internal Integration Webhook URL as `https://<your-tunnel-url>/api/webhooks/sentry` with **`error`** (`error.created`) checked.
+4. Click any scenario button at `http://localhost:8000` and inspect execution status & KPIs at:
+   - `http://localhost:8000/api/remediation/runs`
+   - `http://localhost:8000/api/remediation/metrics`

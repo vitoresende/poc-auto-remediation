@@ -17,7 +17,7 @@
               "abs_path": "/home/vresende/Documents/vitoresende-dev/poc-auto-remediation/src/dummy_app/main.py",
               "function": "trigger_discount_bug",
               "module": "dummy_app.main",
-              "lineno": 232,
+              "lineno": 238,
               "pre_context": [
                 "                \"zip_code\": \"78701-1234\",",
                 "            },",
@@ -119,7 +119,7 @@
                     "device_id": "'dev_ios_99887766-5544-3322-1100'"
                   }
                 },
-                "scope": "<Scope id=0x7d39ef493d40 name=None type=ScopeType.CURRENT>",
+                "scope": "<Scope id=0x76bfa592b440 name=None type=ScopeType.CURRENT>",
                 "exc": "TypeError(\"'NoneType' object is not subscriptable\")"
               },
               "in_app": true
@@ -209,8 +209,8 @@
       }
     ]
   },
-  "event_id": "6387c44976fd47cbafee10d0b83e70a8",
-  "timestamp": "2026-12-01T23:03:28.282475Z",
+  "event_id": "37185a75dbf24ffe927175f86356cdd9",
+  "timestamp": "2026-12-02T14:45:15.931832Z",
   "contexts": {
     "http_request_pii": {
       "url": "http://testserver/api/scenarios/discount-bug?user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
@@ -228,8 +228,8 @@
         "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
         "x-device-mac": "00:1B:44:11:3A:B7",
         "x-forwarded-for": "73.162.88.41",
-        "sentry-trace": "7153f411ffb04261ad0a7c36ba7d7d78-b2f485e2e6efea4b",
-        "baggage": "sentry-trace_id=7153f411ffb04261ad0a7c36ba7d7d78,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+        "sentry-trace": "1bdf84c5bc154d1db5169d873d2a85d0-815409a7c0eaa06a",
+        "baggage": "sentry-trace_id=1bdf84c5bc154d1db5169d873d2a85d0,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
       },
       "query_params": {
         "user_email": "jane.doe@enterprise.io",
@@ -264,15 +264,15 @@
       }
     },
     "trace": {
-      "trace_id": "7153f411ffb04261ad0a7c36ba7d7d78",
-      "span_id": "b318fba1e58b9c02",
-      "parent_span_id": "b2f485e2e6efea4b",
+      "trace_id": "1bdf84c5bc154d1db5169d873d2a85d0",
+      "span_id": "be3733ed87bc072a",
+      "parent_span_id": "815409a7c0eaa06a",
       "dynamic_sampling_context": {
-        "trace_id": "7153f411ffb04261ad0a7c36ba7d7d78",
+        "trace_id": "1bdf84c5bc154d1db5169d873d2a85d0",
         "environment": "sandbox",
         "release": "dummy-app@0.1.0",
         "public_key": "00000000000000000000000000000000",
-        "sample_rand": "0.917057"
+        "sample_rand": "0.575414"
       }
     },
     "runtime": {
@@ -320,7 +320,7 @@
           "card_cvv": "842",
           "card_expiry": "09/29"
         },
-        "timestamp": "2026-12-01T23:03:28.281826Z",
+        "timestamp": "2026-12-02T14:45:15.931157Z",
         "type": "default"
       }
     ]
@@ -389,8 +389,8 @@
       "x-api-key": "api_key_mock_51NzPiiSecretKey987654321",
       "x-device-mac": "00:1B:44:11:3A:B7",
       "x-forwarded-for": "73.162.88.41",
-      "sentry-trace": "7153f411ffb04261ad0a7c36ba7d7d78-b2f485e2e6efea4b",
-      "baggage": "sentry-trace_id=7153f411ffb04261ad0a7c36ba7d7d78,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
+      "sentry-trace": "1bdf84c5bc154d1db5169d873d2a85d0-815409a7c0eaa06a",
+      "baggage": "sentry-trace_id=1bdf84c5bc154d1db5169d873d2a85d0,sentry-environment=sandbox,sentry-release=dummy-app%400.1.0,sentry-public_key=00000000000000000000000000000000"
     },
     "query_string": "user_email=jane.doe@enterprise.io&session_token=tok_live_9988776655",
     "url": "http://testserver/api/scenarios/discount-bug",

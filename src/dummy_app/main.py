@@ -21,6 +21,10 @@ from dummy_app.services.checkout_service import (
     calculate_installment_plan,
 )
 from dummy_app.ui import DASHBOARD_HTML
+from remediation_agent.orchestrator.server import (
+    create_orchestrator_router,
+    default_orchestrator,
+)
 from remediation_agent.sanitizer import sanitize_sentry_event
 
 init_sentry()
@@ -29,10 +33,12 @@ app = FastAPI(
     title="Sentry Dummy App — Auto-Remediation Agent PoC",
     description=(
         "Target US test application (Package 1.2 & 1.3) for controlled generation of runtime exceptions "
-        "containing US PII, PCI-DSS financial data, and SOC2 secrets in Sentry, plus Package 2 sanitization preview."
+        "containing US PII, PCI-DSS financial data, and SOC2 secrets in Sentry, plus Package 2 sanitization "
+        "and Package 5 `/api/webhooks/sentry` auto-remediation ingestion."
     ),
     version="0.1.0",
 )
+app.include_router(create_orchestrator_router(default_orchestrator))
 
 
 class SentryDsnUpdate(BaseModel):
