@@ -13,6 +13,7 @@ or be mounted directly onto `dummy_app.main:app` for single-tunnel local testing
 """
 
 import json
+import logging
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Query, Request
@@ -25,6 +26,11 @@ from remediation_agent.orchestrator.models import (
 )
 from remediation_agent.orchestrator.pipeline import AutoRemediationOrchestrator
 from remediation_agent.orchestrator.webhook_parser import verify_sentry_signature
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
 
 
 class DirectRemediationRequest(BaseModel):

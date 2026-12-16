@@ -147,6 +147,63 @@ def test_retrieve_repo_context_caches_file_fetches_on_multi_frame_stack() -> Non
     assert ">>>" in retrieved[0].snippet_with_line_numbers
 
 
+def test_retrieve_repo_context_supports_sentry_rest_api_camelcase_frames() -> None:
+    """
+    Verify Sentry REST API camelCase frame fields (`lineNo`, `absPath`, `inApp`) are resolved
+    accurately so context windows center on the true crashing line instead of falling back to line 1.
+    """
+    camel_event = {
+        "exception": {
+            "values": [
+                {
+                    "type": "AttributeError",
+                    "value": "'NoneType' object has no attribute 'strip'",
+                    "stacktrace": {
+                        "frames": [
+                            {
+                                "filename": "uvicorn/protocols/http/httptools_impl.py",
+                                "absPath": "/usr/local/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py",
+                                "function": "run_asgi",
+                                "lineNo": 401,
+                                "inApp": False,
+                            },
+                            {
+                                "filename": "dummy_app/services/auth_billing_service.py",
+                                "absPath": "/app/src/dummy_app/services/auth_billing_service.py",
+                                "function": "_extract_primary_transaction",
+                                "lineNo": 109,
+                                "inApp": True,
+                            },
+                        ]
+                    },
+                }
+            ]
+        }
+    }
+
+    frames = extract_in_app_frames(camel_event, max_frames=3)
+    assert len(frames) == 1
+    assert frames[0]["function"] == "_extract_primary_transaction"
+    assert resolve_repo_path(frames[0]) == "src/dummy_app/services/auth_billing_service.py"
+
+    gh_client = _make_local_repo_mock_github_client()
+    retrieved = retrieve_repo_context(
+        sanitized_event=camel_event,
+        github_client=gh_client,
+        lines_before=15,
+        lines_after=15,
+        max_frames=3,
+    )
+
+    assert len(retrieved) == 1
+    ctx = retrieved[0]
+    assert ctx.repo_path == "src/dummy_app/services/auth_billing_service.py"
+    assert ctx.lineno == 109
+    assert ctx.window_start <= 109 <= ctx.window_end
+    assert ">>>  109 |" in ctx.snippet_with_line_numbers
+    assert "raw_settlement_code.strip().upper()" in ctx.snippet_with_line_numbers
+
+
 def test_prompt_built_from_all_four_fixtures_contains_zero_raw_pii() -> None:
     forbidden_samples = [
         "412-88-9012",

@@ -53,7 +53,7 @@ def build_remediation_prompt(
             {
                 "filename": frame.get("filename"),
                 "function": frame.get("function"),
-                "lineno": frame.get("lineno"),
+                "lineno": frame.get("lineno") or frame.get("lineNo"),
                 "context_line": frame.get("context_line"),
                 "vars": frame.get("vars"),
             }

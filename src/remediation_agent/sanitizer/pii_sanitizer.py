@@ -350,6 +350,14 @@ def _sanitize_stacktrace_frames(
                 for line in frame_copy["post_context"]
             ]
 
+        if isinstance(frame_copy.get("context"), list):
+            frame_copy["context"] = [
+                [pair[0], sanitize_text(pair[1], config=cfg)]
+                if isinstance(pair, (list, tuple)) and len(pair) == 2 and isinstance(pair[1], str)
+                else pair
+                for pair in frame_copy["context"]
+            ]
+
         cleaned_frames.append(frame_copy)
     return cleaned_frames
 

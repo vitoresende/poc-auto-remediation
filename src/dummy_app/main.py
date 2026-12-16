@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -27,6 +28,10 @@ from remediation_agent.orchestrator.server import (
 )
 from remediation_agent.sanitizer import sanitize_sentry_event
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
 init_sentry()
 
 app = FastAPI(

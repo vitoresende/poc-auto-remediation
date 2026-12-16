@@ -68,7 +68,7 @@ def fetch_latest_sentry_issue_event(
     }
 
     owns_client = http_client is None
-    client = http_client or httpx.Client(timeout=20.0)
+    client = http_client or httpx.Client(timeout=20.0, follow_redirects=True)
     try:
         response = client.get(url, headers=headers)
         if response.status_code >= 400:

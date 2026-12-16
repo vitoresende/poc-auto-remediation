@@ -25,6 +25,19 @@ def extract_exception_summary(sanitized_event: dict[str, Any]) -> tuple[str, str
     )
 
 
+def _is_in_app_frame(frame: dict[str, Any]) -> bool:
+    """Support both Sentry SDK `in_app` and Sentry REST API camelCase `inApp` keys."""
+    return frame.get("in_app") is True or frame.get("inApp") is True
+
+
+def _get_frame_lineno(frame: dict[str, Any]) -> int:
+    """Support both Sentry SDK `lineno` and Sentry REST API camelCase `lineNo` keys."""
+    raw = frame.get("lineno")
+    if raw is None:
+        raw = frame.get("lineNo")
+    return int(raw or 1)
+
+
 def extract_in_app_frames(
     sanitized_event: dict[str, Any],
     max_frames: int = 3,
@@ -45,7 +58,7 @@ def extract_in_app_frames(
     in_app_frames = [
         frame
         for frame in frames
-        if isinstance(frame, dict) and frame.get("in_app") is True and frame.get("filename")
+        if isinstance(frame, dict) and _is_in_app_frame(frame) and frame.get("filename")
     ]
     if not in_app_frames:
         in_app_frames = [
@@ -70,7 +83,7 @@ def resolve_repo_path(
     - `filename="dummy_app/services/checkout_service.py"`
       -> `"src/dummy_app/services/checkout_service.py"`
     """
-    abs_path = str(frame.get("abs_path") or "").replace("\\", "/")
+    abs_path = str(frame.get("abs_path") or frame.get("absPath") or "").replace("\\", "/")
     filename = str(frame.get("filename") or "").replace("\\", "/").lstrip("/")
     prefix = source_root_prefix.strip("/")
 
@@ -137,7 +150,7 @@ def retrieve_repo_context(
 
     for frame in frames:
         repo_path = resolve_repo_path(frame, source_root_prefix=source_root_prefix)
-        lineno = int(frame.get("lineno") or 1)
+        lineno = _get_frame_lineno(frame)
         function_name = str(frame.get("function") or "<module>")
 
         if (repo_path, lineno) in seen_locations:

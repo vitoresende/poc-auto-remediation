@@ -7,6 +7,7 @@ Connects all PoC modules into a single traceable workflow:
 """
 
 import json
+import logging
 import re
 import threading
 import time
@@ -30,6 +31,7 @@ from remediation_agent.orchestrator.webhook_parser import (
 from remediation_agent.sanitizer import sanitize_sentry_event
 
 RE_MASK_PLACEHOLDER = re.compile(r"\[MASKED_[A-Z0-9_]+\]")
+logger = logging.getLogger(__name__)
 
 
 def _count_breadcrumbs(event: dict[str, Any]) -> int:
@@ -42,23 +44,101 @@ def _count_breadcrumbs(event: dict[str, Any]) -> int:
     return 0
 
 
+def _normalize_sentry_frame(frame: dict[str, Any]) -> dict[str, Any]:
+    """
+    Normalize Sentry REST API camelCase stack frame keys (`lineNo`, `absPath`, `inApp`,
+    `colNo`, `context`) into standard Sentry SDK snake_case keys (`lineno`, `abs_path`,
+    `in_app`, `colno`, `pre_context`, `context_line`, `post_context`).
+    """
+    normalized = dict(frame)
+
+    if normalized.get("lineno") is None and normalized.get("lineNo") is not None:
+        normalized["lineno"] = normalized["lineNo"]
+    if not normalized.get("abs_path") and normalized.get("absPath"):
+        normalized["abs_path"] = normalized["absPath"]
+    if normalized.get("in_app") is None and normalized.get("inApp") is not None:
+        normalized["in_app"] = normalized["inApp"]
+    if normalized.get("colno") is None and normalized.get("colNo") is not None:
+        normalized["colno"] = normalized["colNo"]
+
+    context_pairs = normalized.get("context")
+    target_line = normalized.get("lineno")
+    if (
+        normalized.get("context_line") is None
+        and isinstance(context_pairs, list)
+        and isinstance(target_line, int)
+    ):
+        pre_lines: list[str] = []
+        post_lines: list[str] = []
+        ctx_line: str | None = None
+        for pair in context_pairs:
+            if isinstance(pair, (list, tuple)) and len(pair) == 2 and isinstance(pair[0], int):
+                line_num, line_text = pair[0], str(pair[1])
+                if line_num < target_line:
+                    pre_lines.append(line_text)
+                elif line_num == target_line:
+                    ctx_line = line_text
+                else:
+                    post_lines.append(line_text)
+        if ctx_line is not None:
+            normalized["context_line"] = ctx_line
+        if pre_lines and "pre_context" not in normalized:
+            normalized["pre_context"] = pre_lines
+        if post_lines and "post_context" not in normalized:
+            normalized["post_context"] = post_lines
+
+    return normalized
+
+
+def _normalize_stacktrace_frames(event: dict[str, Any]) -> dict[str, Any]:
+    """Normalize stack trace frames across all exceptions in a Sentry event."""
+    exc_block = event.get("exception")
+    if not isinstance(exc_block, dict) or not isinstance(exc_block.get("values"), list):
+        return event
+
+    normalized_values: list[Any] = []
+    for exc_val in exc_block["values"]:
+        if not isinstance(exc_val, dict):
+            normalized_values.append(exc_val)
+            continue
+        exc_copy = dict(exc_val)
+        stacktrace = exc_copy.get("stacktrace")
+        if isinstance(stacktrace, dict) and isinstance(stacktrace.get("frames"), list):
+            st_copy = dict(stacktrace)
+            st_copy["frames"] = [
+                _normalize_sentry_frame(frame) if isinstance(frame, dict) else frame
+                for frame in stacktrace["frames"]
+            ]
+            exc_copy["stacktrace"] = st_copy
+        normalized_values.append(exc_copy)
+
+    updated = dict(event)
+    updated_exc = dict(exc_block)
+    updated_exc["values"] = normalized_values
+    updated["exception"] = updated_exc
+    return updated
+
+
 def _adapt_sentry_api_entries(event: dict[str, Any]) -> dict[str, Any]:
     """
     Adapt Sentry REST API event format (`entries: [{type, data}, ...]`) into standard
-    top-level Sentry SDK keys (`exception`, `breadcrumbs`, `request`) when needed.
+    top-level Sentry SDK keys (`exception`, `breadcrumbs`, `request`) and normalize
+    camelCase stack trace frame keys (`lineNo`, `absPath`, `inApp`, `context`).
     """
-    if "exception" in event or not isinstance(event.get("entries"), list):
-        return event
-
     adapted = dict(event)
-    for entry in event["entries"]:
-        if not isinstance(entry, dict):
-            continue
-        entry_type = entry.get("type")
-        entry_data = entry.get("data")
-        if entry_type in ("exception", "breadcrumbs", "request") and isinstance(entry_data, dict):
-            adapted.setdefault(entry_type, entry_data)
-    return adapted
+    if "exception" not in adapted and isinstance(adapted.get("entries"), list):
+        for entry in adapted["entries"]:
+            if not isinstance(entry, dict):
+                continue
+            entry_type = entry.get("type")
+            entry_data = entry.get("data")
+            if entry_type in ("exception", "breadcrumbs", "request") and isinstance(
+                entry_data, dict
+            ):
+                adapted.setdefault(entry_type, entry_data)
+        adapted.pop("entries", None)
+
+    return _normalize_stacktrace_frames(adapted)
 
 
 class AutoRemediationOrchestrator:
@@ -156,6 +236,12 @@ class AutoRemediationOrchestrator:
         try:
             normalized = normalize_sentry_webhook(payload, hook_resource=hook_resource)
         except Exception as exc:
+            logger.error(
+                "Remediation run %s failed during webhook normalization (resource=%s): %s",
+                run_id,
+                hook_resource or "unknown",
+                exc,
+            )
             return self._record_run(
                 RemediationRunRecord(
                     run_id=run_id,
@@ -171,6 +257,13 @@ class AutoRemediationOrchestrator:
         issue_id = issue_id_override or normalized.issue_id
 
         if not normalized.should_process:
+            logger.info(
+                "Remediation run %s skipped (issue=%s, resource=%s, reason=%s)",
+                run_id,
+                issue_id,
+                normalized.resource,
+                normalized.skip_reason,
+            )
             return self._record_run(
                 RemediationRunRecord(
                     run_id=run_id,
@@ -188,6 +281,12 @@ class AutoRemediationOrchestrator:
         with self._lock:
             is_duplicate = not force and issue_id in self._processed_issues
         if is_duplicate:
+            logger.info(
+                "Remediation run %s skipped as duplicate (issue=%s, resource=%s)",
+                run_id,
+                issue_id,
+                normalized.resource,
+            )
             return self._record_run(
                 RemediationRunRecord(
                     run_id=run_id,
@@ -200,6 +299,14 @@ class AutoRemediationOrchestrator:
                     error_message=f"Issue '{issue_id}' has already been remediated in this session.",
                 )
             )
+
+        logger.info(
+            "Starting remediation run %s (issue=%s, resource=%s, dry_run=%s)",
+            run_id,
+            issue_id,
+            normalized.resource,
+            effective_dry_run,
+        )
 
         sanitization_ms = 0.0
         agent_ms = 0.0
@@ -292,10 +399,36 @@ class AutoRemediationOrchestrator:
                 token_usage=output.token_usage,
                 estimated_cost_usd=estimate_token_cost_usd(output.token_usage),
             )
+            logger.info(
+                "Remediation run %s finished (issue=%s, status=%s, branch=%s, pr_url=%s, "
+                "pii_masks=%d, sanitization_ms=%.2f, agent_ms=%.2f, delivery_ms=%.2f, total_ms=%.2f)",
+                run_id,
+                issue_id,
+                record.status,
+                record.branch_name,
+                record.pr_url,
+                pii_masks_applied,
+                sanitization_ms,
+                agent_ms,
+                delivery_ms,
+                total_ms,
+            )
             return self._record_run(record)
 
         except Exception as exc:
             total_ms = round((time.perf_counter() - total_start) * 1000.0, 2)
+            logger.error(
+                "Remediation run %s failed (issue=%s, pii_masks=%d, sanitization_ms=%.2f, "
+                "agent_ms=%.2f, total_ms=%.2f): %s",
+                run_id,
+                issue_id,
+                pii_masks_applied,
+                sanitization_ms,
+                agent_ms,
+                total_ms,
+                exc,
+                exc_info=True,
+            )
             return self._record_run(
                 RemediationRunRecord(
                     run_id=run_id,

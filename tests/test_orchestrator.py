@@ -32,6 +32,7 @@ from remediation_agent.orchestrator import (
     verify_sentry_signature,
 )
 from remediation_agent.orchestrator.dry_run import format_metrics_markdown
+from remediation_agent.orchestrator.pipeline import _adapt_sentry_api_entries
 from remediation_agent.orchestrator.server import create_app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -273,6 +274,54 @@ def test_orchestrator_fetches_latest_event_for_issue_created_webhook() -> None:
     assert record.status == "dry_run_completed"
     assert record.issue_id == "8888"
     assert record.branch_name == "fix/sentry-issue-8888"
+
+
+def test_adapt_sentry_api_entries_normalizes_camelcase_frames_and_context() -> None:
+    """Ensure Sentry REST API `entries[]` camelCase frame keys normalize to SDK snake_case."""
+    sentry_api_event = {
+        "eventID": "evt_camel_123",
+        "entries": [
+            {
+                "type": "exception",
+                "data": {
+                    "values": [
+                        {
+                            "type": "AttributeError",
+                            "value": "'NoneType' object has no attribute 'strip'",
+                            "stacktrace": {
+                                "frames": [
+                                    {
+                                        "filename": "dummy_app/services/auth_billing_service.py",
+                                        "absPath": "/app/src/dummy_app/services/auth_billing_service.py",
+                                        "function": "_extract_primary_transaction",
+                                        "lineNo": 109,
+                                        "colNo": 12,
+                                        "inApp": True,
+                                        "context": [
+                                            [108, "    primary_txn = batch.get('primary_transaction')"],
+                                            [109, "    return primary_txn.strip()"],
+                                            [110, ""],
+                                        ],
+                                    }
+                                ]
+                            },
+                        }
+                    ]
+                },
+            }
+        ],
+    }
+
+    adapted = _adapt_sentry_api_entries(sentry_api_event)
+    assert "entries" not in adapted
+    frame = adapted["exception"]["values"][0]["stacktrace"]["frames"][0]
+    assert frame["lineno"] == 109
+    assert frame["colno"] == 12
+    assert frame["in_app"] is True
+    assert frame["abs_path"] == "/app/src/dummy_app/services/auth_billing_service.py"
+    assert frame["context_line"] == "    return primary_txn.strip()"
+    assert frame["pre_context"] == ["    primary_txn = batch.get('primary_transaction')"]
+    assert frame["post_context"] == [""]
 
 
 def test_fastapi_webhook_endpoints_signature_sync_async_and_metrics() -> None:
