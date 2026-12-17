@@ -126,11 +126,10 @@ def calculate_installment_plan(payment_payload: dict[str, Any]) -> dict[str, Any
 
     gross_amount = float(payment_payload.get("amount", 0.0))
     cashback_credit = float(payment_payload.get("cashback_credit", 0.0))
-    installments_count = int(payment_payload.get("installments", 1))
+    installments_count = max(1, int(payment_payload.get("installments", 1)))
 
     net_amount = gross_amount - cashback_credit
 
-    # BUG: installments_count is 0 when client sends a single-payment order as 0 installments
     installment_value = round(net_amount / installments_count, 2)
 
     return {
