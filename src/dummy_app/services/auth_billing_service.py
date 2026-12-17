@@ -58,9 +58,8 @@ def process_recurring_charge(subscription_payload: dict[str, Any]) -> dict[str, 
     )
 
     base_plan_price = float(subscription_payload.get("base_plan_price", 99.90))
-    gateway_fee_override = subscription_payload.get("gateway_fee_override", 0.0)
+    gateway_fee_override = float(subscription_payload.get("gateway_fee_override", 0.0))
 
-    # BUG: gateway_fee_override may be passed as a string (e.g. "14.90") in JSON payload
     total_charge = base_plan_price + gateway_fee_override
 
     return {
