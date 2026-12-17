@@ -105,8 +105,8 @@ def _extract_primary_transaction(
         },
     )
 
-    # BUG: raw_settlement_code is None when ACH settlement is still pending clearing
-    normalized_code = raw_settlement_code.strip().upper()
+    # Handle None when ACH settlement is still pending clearing
+    normalized_code = raw_settlement_code.strip().upper() if raw_settlement_code else ""
 
     return {
         "transaction_id": primary_tx.get("tx_id"),
